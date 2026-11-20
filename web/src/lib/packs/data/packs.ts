@@ -914,10 +914,11 @@ export const PACKS: Pack[] = [
   {
     // 5 per roster, sales end 12/09/2026. Identified by pixel match: the x200 and x20 cells
     // against the T4 Gem Chest (Lv. 3) and Astrogem Processing Reset Ticket in earlier windows,
-    // the x5 chest against the named Fixed Epic Astrogem Selection Chest icon in the Vestiges
-    // tooltips (no tooltip was captured for it). TJW calls it "Fixed Epic Astrogem Selection Chest
-    // (Attack/Support)" and leaves it unpriced; it takes the Jump-Up chest's 75,000 here, like the
-    // Vestiges ones (DECISIONS 2026-11-20).
+    // the x5 chest against the Fixed Epic Astrogem Selection Chest icon in the Vestiges tooltips;
+    // its own tooltip (user capture 2026-11-20) then confirmed that exact name, Bound to Roster,
+    // a pick of one Attack or Support Epic Astrogem Selection Chest. TJW labels it "Fixed Epic
+    // Astrogem Selection Chest (Attack/Support)" and leaves it unpriced; it takes the Jump-Up
+    // chest's 75,000 here, like the Vestiges ones (DECISIONS 2026-11-20).
     name: "Shimmering Gem Pack",
     slug: "shimmering-gem-pack",
     royalCrystalCost: 4200,
