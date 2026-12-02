@@ -18,11 +18,11 @@ function loadFixture(): void {
 }
 
 // The Jump-Up golden is defined at a 30,000 exchange input, which was the app's seed until
-// 2026-10-25; the seed is now 35,000, so those cases set 30,000 explicitly. It was TJW's 2,225,158
+// 2026-10-25; the seed is now 28,000, so those cases set 30,000 explicitly. It was TJW's 2,225,158
 // until the Lv. 8 gems moved to the NA default baseline of 348,000 (2026-10-25): 2,117,158.
 // (re-baselined 2026-11-20: the NA Lv. 8 default moved to 320,000, so the track's 4 Lv. 8 gems
-// drop 4 x 28,000 = 112,000: 2,005,158 at 30,000 and 2,017,684 at the 35,000 seed; was 2,117,158
-// and 2,129,684)
+// drop 4 x 28,000 = 112,000: 2,005,158 at 30,000 and 2,017,684 at the then 35,000 seed; was
+// 2,117,158 and 2,129,684. The seed moved to 28,000 on 2026-12-02: 2,000,147.)
 function withExchange<T>(gold: number, fn: () => T): T {
   const saved = f4.value;
   f4.value = gold;
@@ -77,13 +77,13 @@ describe("JumpUpBoost", () => {
     expect(body).toContain("2,005,158");
   });
 
-  it("prices the aura off the default 35,000 exchange seed when the user has typed nothing", () => {
+  it("prices the aura off the default 28,000 exchange seed when the user has typed nothing", () => {
     loadFixture();
     const { body } = render(JumpUpBoost);
-    // Aura: 238 BC x 35,000 / 95 = 87,684 (per-chest rounding); Lv 1 = 200,000 + 87,684, and the
-    // track totals 2,017,684 (the 30,000 golden total plus 12,526 more aura).
-    expect(body).toContain("287,684");
-    expect(body).toContain("2,017,684");
+    // Aura: 238 BC x 28,000 / 95 = 70,147 (per-chest rounding); Lv 1 = 200,000 + 70,147, and the
+    // track totals 2,000,147 (the 30,000 golden total less 5,011 of aura).
+    expect(body).toContain("270,147");
+    expect(body).toContain("2,000,147");
   });
 });
 
@@ -120,7 +120,7 @@ describe("JumpUpBoost click-to-edit prices", () => {
   it("a price entered for a no-market item moves the totals and shows the reset chip", () => {
     loadFixture();
     const body = renderWith({ "azenas-blessing-28d": 10000 });
-    expect(body).toContain("2,027,684"); // 2,017,684 at the 35,000 seed, plus 10,000
+    expect(body).toContain("2,010,147"); // 2,000,147 at the 28,000 seed, plus 10,000
     expect((body.match(/no price/g) ?? []).length).toBe(2);
     const azena = rowsOf(body).find((r) => r.includes("Azena")); // the apostrophe may be escaped
     expect(azena!).toMatch(/class="price-btn num[^"]*\bedited\b[^>]*>10,000<\/button>/);
@@ -135,7 +135,7 @@ describe("JumpUpBoost click-to-edit prices", () => {
     const bracelet = rowsOf(body).find((r) => r.includes("1× Ancient Bracelet Chest"));
     // Strip Svelte's hydration markers (<!--[0-->) so the cell reads as plain markup.
     expect(bracelet!.replace(/<!--[\s\S]*?-->/g, "")).toMatch(/accent[^"]*">0<\/td>/);
-    expect(body).toContain("2,017,684"); // a 0 adds nothing
+    expect(body).toContain("2,000,147"); // a 0 adds nothing
   });
 
   it("keeps the aura a plain dash while no exchange rate is set, instead of inviting a price", () => {

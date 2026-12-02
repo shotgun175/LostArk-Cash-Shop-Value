@@ -59,7 +59,7 @@ beforeEach(() => {
   overrides.clearAll("nae");
   overrides.clearAll("euc");
   // The pins below are at a 30,000 exchange input (bonusRoom.test.ts uses the same), not the
-  // app's 35,000 seed, so set it per region and restore the seed afterwards.
+  // app's 28,000 seed, so set it per region and restore the seed afterwards.
   f4.map = { nae: 30000, euc: 30000 };
   loadFixture();
 });
