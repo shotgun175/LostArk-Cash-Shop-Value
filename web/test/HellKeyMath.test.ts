@@ -13,8 +13,9 @@ import fixture from "./fixtures/tjw-nae-prices.json";
 // The singletons persist across cases within this file, so every case starts from the same
 // fresh NA snapshot with no tap or price overrides and Include pheons off. The default tier is
 // the newest (1750), whose "Prices used" table carries the Transferred tap and superior fusions.
-// No localStorage in node, so the F4 input sits at its 35,000 seed (2026-10-25; it was 30,000):
-// 35,000 / 95 gold per BC x 8.5 BC per pheon x 9 pheons = 28,184 gold per Ability stone (rounded).
+// No localStorage in node, so the F4 input sits at its 28,000 seed (2026-12-02; 35,000 from
+// 2026-10-25, 30,000 before): 28,000 / 95 gold per BC x 8.5 BC per pheon x 9 pheons = 22,547 gold
+// per Ability stone (rounded).
 beforeEach(() => {
   app.region = "nae";
   app.status = "ok";
@@ -113,7 +114,7 @@ describe("HellKeyMath Include pheons", () => {
     expect(rows.length).toBeGreaterThan(0);
     for (const r of rows) {
       expect(r).toContain(">exchange</span>");
-      expect(r).toContain("28,184");
+      expect(r).toContain("22,547");
     }
   });
 

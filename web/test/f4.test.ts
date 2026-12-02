@@ -38,8 +38,8 @@ beforeEach(() => {
 });
 
 describe("f4 exchange input load", () => {
-  it("seeds 35000 when nothing is stored", async () => {
-    expect((await freshF4()).value).toBe(35000);
+  it("seeds 28000 when nothing is stored", async () => {
+    expect((await freshF4()).value).toBe(28000);
   });
 
   it("round-trips a typed value", async () => {
@@ -54,9 +54,9 @@ describe("f4 exchange input load", () => {
 
   it("falls back to the seed for a negative or non-numeric stored value", async () => {
     mem.setItem("csv.f4.nae", "-5");
-    expect((await freshF4()).value).toBe(35000);
+    expect((await freshF4()).value).toBe(28000);
     mem.setItem("csv.f4.nae", "abc");
-    expect((await freshF4()).value).toBe(35000);
+    expect((await freshF4()).value).toBe(28000);
   });
 });
 
@@ -64,8 +64,8 @@ describe("f4 seed fallback", () => {
   it("is the default with nothing stored, and offers the seed as the box's watermark", async () => {
     const f = await freshF4();
     expect(f.isDefault).toBe(true);
-    expect(f.seed).toBe(35000);
-    expect(f.value).toBe(35000);
+    expect(f.seed).toBe(28000);
+    expect(f.value).toBe(28000);
   });
 
   it("a typed value, 0 included, is not the default, and a reload agrees", async () => {
@@ -81,8 +81,8 @@ describe("f4 seed fallback", () => {
   });
 
   it("typing the seed's own number still saves it as yours", async () => {
-    (await freshF4()).value = 35000;
-    expect(mem.getItem("csv.f4.nae")).toBe("35000");
+    (await freshF4()).value = 28000;
+    expect(mem.getItem("csv.f4.nae")).toBe("28000");
     expect((await freshF4()).isDefault).toBe(false);
   });
 
@@ -91,12 +91,12 @@ describe("f4 seed fallback", () => {
     const f = await freshF4();
     f.value = 21500;
     f.reset();
-    expect(f.value).toBe(35000);
+    expect(f.value).toBe(28000);
     expect(f.isDefault).toBe(true);
     expect(mem.getItem("csv.f4.nae")).toBeNull();
     expect(mem.getItem("csv.f4.euc")).toBe("30000"); // the other region keeps its own value
     const again = await freshF4();
-    expect(again.value).toBe(35000);
+    expect(again.value).toBe(28000);
     expect(again.isDefault).toBe(true);
     expect(again.map.euc).toBe(30000);
   });

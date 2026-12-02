@@ -16,8 +16,8 @@ import fixture from "./fixtures/tjw-nae-prices.json";
 // A server render emits no event handlers, so the store writes are tested through the same
 // functions the inputs call, and the wiring through the component source (the popover's click,
 // Escape and focus behavior is checked in a real browser). The clock sits inside the Autumn Bonus
-// Room. The F4 input is the app's 35,000 seed: 147.06 gold per RC, 368 per BC, and
-// 35,000 / 95 x 8.5 x 9 = 28,184 gold per Ability stone or Soaring kit.
+// Room. The F4 input is the app's 28,000 seed: 117.65 gold per RC, 295 per BC, and
+// 28,000 / 95 x 8.5 x 9 = 22,547 gold per Ability stone or Soaring kit.
 const INSIDE = Date.parse("2026-10-25T12:00:00Z");
 // NA live logging mat prices per unit (2026-10-25), as in BonusRoomTab.test.ts; the fixture has none.
 const TIMBER = { timber: 0.85, "tender-timber": 1.78, "sturdy-timber": 8.2, "abidos-timber": 9.26 };
@@ -129,7 +129,7 @@ describe("ValuesBar per route (collapsed)", () => {
   it("Packs: exchange, G2G, gem and pheons chips, and no potion", () => {
     const body = bar("/");
     expect(body).toContain('<section class="vb bar');
-    expect(text(body)).toBe("Your values 35,000 = 238 no rate Lv. 8 320,000 Pheons excluded");
+    expect(text(body)).toBe("Your values 28,000 = 238 no rate Lv. 8 320,000 Pheons excluded");
     expect(chips(body)).toHaveLength(4);
     expect(body).toContain("/icons/f4-shop.png");
     expect(body).toContain("/icons/lv-8-gem.png");
@@ -208,9 +208,9 @@ describe("ValuesBar per route (collapsed)", () => {
   it("on a phone each chip keeps its icon and a short value; the extras are in wide-only spans", () => {
     loadFixture(TIMBER, { usdPer1kGold: 0.0205, usdFetchedAt: new Date(INSIDE - 10 * 60_000).toISOString() });
     const body = bar("/bonus-room");
-    expect(chips(body).map(phoneText)).toEqual(["35,000", "$2.05", "320,000", "2,265", "excluded"]);
+    expect(chips(body).map(phoneText)).toEqual(["28,000", "$2.05", "320,000", "2,265", "excluded"]);
     // Wider screens show the full chips, as before.
-    expect(chips(body).map(text)).toEqual(["35,000 = 238", "$2.05 / 100k", "Lv. 8 320,000", "2,265", "Pheons excluded"]);
+    expect(chips(body).map(text)).toEqual(["28,000 = 238", "$2.05 / 100k", "Lv. 8 320,000", "2,265", "Pheons excluded"]);
     // A real space follows the wide-only "Pheons" (text() would hide a missing one); phones
     // capitalize the state word.
     expect(chip(body, "/icons/pheon.png")).toMatch(/>Pheons<\/span> excluded</);
@@ -229,7 +229,7 @@ describe("ValuesBar per route (collapsed)", () => {
   });
 
   it("Mari's Shop: exchange, potion and pheons; a cleared potion box goes back to the logging value", () => {
-    expect(text(bar("/maris"))).toBe("Your values 35,000 = 238 no value Pheons excluded");
+    expect(text(bar("/maris"))).toBe("Your values 28,000 = 238 no value Pheons excluded");
     loadFixture(TIMBER);
     expect(text(chip(bar("/maris"), "/icons/basic-life-energy-potion.png"))).toBe("2,265");
     overrides.set("nae", "basic-life-energy-potion", 50);
@@ -239,29 +239,29 @@ describe("ValuesBar per route (collapsed)", () => {
   });
 
   it("Bonus Room: all five while the room runs, nothing after it", () => {
-    expect(text(bar("/bonus-room"))).toBe("Your values 35,000 = 238 no rate Lv. 8 320,000 no value Pheons excluded");
+    expect(text(bar("/bonus-room"))).toBe("Your values 28,000 = 238 no rate Lv. 8 320,000 no value Pheons excluded");
     app.now = Date.parse("2026-11-19T00:00:00Z");
     expect(bar("/bonus-room")).not.toContain("Your values");
   });
 
   it("Ark Pass, Jump-Up Boost and Hell Key math show only their own values", () => {
     expect(text(bar("/ark-pass"))).toBe("Your values Lv. 8 320,000");
-    expect(text(bar("/jump-up"))).toBe("Your values 35,000 = 238 Lv. 8 320,000");
-    expect(text(bar("/hell-key"))).toBe("Your values 35,000 = 238 Pheons excluded");
+    expect(text(bar("/jump-up"))).toBe("Your values 28,000 = 238 Lv. 8 320,000");
+    expect(text(bar("/hell-key"))).toBe("Your values 28,000 = 238 Pheons excluded");
   });
 
   it("shows the exchange seed until a value is typed, and the seed again once the box is cleared", () => {
     const ex = (): string => text(chip(bar("/hell-key"), "/icons/f4-shop.png"));
-    expect(ex()).toBe("35,000 = 238");
+    expect(ex()).toBe("28,000 = 238");
     f4.value = 21500;
     expect(ex()).toBe("21,500 = 238");
     f4.value = 0;
     expect(ex()).toBe("0 = 238");
     app.region = "euc";
-    expect(ex()).toBe("35,000 = 238");
+    expect(ex()).toBe("28,000 = 238");
     app.region = "nae";
     valuesBar.writeF4("");
-    expect(ex()).toBe("35,000 = 238");
+    expect(ex()).toBe("28,000 = 238");
     expect(f4.isDefault).toBe(true);
   });
 
@@ -346,8 +346,8 @@ describe("ValuesBar popovers", () => {
     const f = field(bar("/hell-key", "exchange"), "Currency exchange (F4)");
     expect(f).toContain("/icons/f4-shop.png");
     // The region's seed is the watermark and the box is empty while the region uses it.
-    expect(f).toMatch(/id="vb-f4"[^>]*placeholder="35000"[^>]*value=""/);
-    expect(text(f)).toBe("Currency exchange (F4) = 238 147.06 per , 368 per");
+    expect(f).toMatch(/id="vb-f4"[^>]*placeholder="28000"[^>]*value=""/);
+    expect(text(f)).toBe("Currency exchange (F4) = 238 117.65 per , 295 per");
     expect(f).toContain('alt="RC"');
     expect(f).toContain('alt="BC"');
   });
@@ -355,7 +355,7 @@ describe("ValuesBar popovers", () => {
   it("exchange: a typed value, 0 included, fills the box and moves the hint", () => {
     f4.value = 23800;
     const f = field(bar("/hell-key", "exchange"), "Currency exchange (F4)");
-    expect(f).toMatch(/id="vb-f4"[^>]*placeholder="35000"[^>]*value="23800"/);
+    expect(f).toMatch(/id="vb-f4"[^>]*placeholder="28000"[^>]*value="23800"/);
     expect(text(f)).toBe("Currency exchange (F4) = 238 100.00 per , 251 per");
     f4.value = 0;
     const zero = field(bar("/hell-key", "exchange"), "Currency exchange (F4)");
@@ -438,7 +438,7 @@ describe("ValuesBar popovers", () => {
     expect(f).toMatch(/<button[^>]*aria-pressed="true"[^>]*>Excluded<\/button>/);
     expect(f).toMatch(/<button[^>]*aria-pressed="false"[^>]*>Included<\/button>/);
     expect(inner(f, 'id="vb-pheons-hint"', "</p>")).toBe(
-      "Ability stones can't be traded, so they count as 0 gold while pheons are excluded. Included, each counts as 9 pheons: 28,184 at 8.5 BC per pheon and your exchange rate. Including them raises every Hell and Netherworld Key value, and every pack holding a key, several times over.",
+      "Ability stones can't be traded, so they count as 0 gold while pheons are excluded. Included, each counts as 9 pheons: 22,547 at 8.5 BC per pheon and your exchange rate. Including them raises every Hell and Netherworld Key value, and every pack holding a key, several times over.",
     );
     hellSettings.setIncludePheons(true);
     const on = field(bar("/hell-key", "pheons"), "Pheons");
@@ -554,7 +554,7 @@ describe("ValuesBar writes", () => {
     valuesBar.writeF4("21500");
     expect(f4.value).toBe(21500);
     expect(f4.isDefault).toBe(false);
-    expect(f4.map.euc).toBe(35000); // per region
+    expect(f4.map.euc).toBe(28000); // per region
     valuesBar.writeF4("-1"); // a negative number never saves
     expect(f4.value).toBe(21500);
     valuesBar.writeF4("", true); // half-typed ("1e"): keep the last value
@@ -565,7 +565,7 @@ describe("ValuesBar writes", () => {
     expect(f4.perBc).toBe(0);
     expect(f4.isDefault).toBe(false);
     valuesBar.writeF4("");
-    expect(f4.value).toBe(35000);
+    expect(f4.value).toBe(28000);
     expect(f4.isDefault).toBe(true);
   });
 

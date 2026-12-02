@@ -12,7 +12,7 @@ describe("draftFor", () => {
 
   it("opens with whole gold from 100 up, as the cell shows it (formatGold)", () => {
     expect(draftFor(75000)).toBe("75000");
-    expect(draftFor(87684.2105)).toBe("87684"); // the BC-costed aura at the 35,000 seed
+    expect(draftFor(87684.2105)).toBe("87684"); // the BC-costed aura at a 35,000 exchange input
     expect(draftFor(100.4)).toBe("100");
     expect(draftFor(348000)).toBe("348000");
   });

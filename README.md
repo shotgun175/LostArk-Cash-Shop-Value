@@ -23,7 +23,7 @@ a value right beside the pack it moves; on a phone it is a strip along the botto
 with one tile per value. Click a value to change just that one (on a phone it opens from the
 bottom of the screen); Done, Escape or a click elsewhere closes it. Each value is saved in your browser per region (the pheons setting for both
 regions) and applies on every tab at once; "reset all" for your own market prices on Packs leaves
-them alone. Clear a box to go back to its default: 35,000 for the
+them alone. Clear a box to go back to its default: 28,000 for the
 exchange, the live G2G rate, a typical Lv. 8 gem price for your region, or the logging estimate
 for the potion.
 
