@@ -759,7 +759,8 @@ describe("2026-10-21 rotation packs (self-goldens at the pinned fixture)", () =>
 // ---------------------------------------------------------------------------
 // 2026-11-18 rotation: Harvest Paradise, the two Vestiges of the End Clear Packs and the
 // Shimmering Gem Pack. Self-goldens hand-computed on the pinned fixture, no exchange input (the
-// reset tickets are BC-costed, so they stay unpriced here).
+// reset tickets are BC-costed, so they stay unpriced here). The Shimmering Gem Pack retired
+// 2026-12-09; these goldens are the live math (no useFrozen), so retirement leaves them unchanged.
 // ---------------------------------------------------------------------------
 describe("2026-11-18 rotation packs (self-goldens at the pinned fixture)", () => {
   const map = buildPriceMap(NAE);
@@ -787,6 +788,14 @@ describe("2026-11-18 rotation packs (self-goldens at the pinned fixture)", () =>
       expect(packValue(pack(slug), map).total).toBe(total);
     });
   }
+
+  it("the Shimmering Gem Pack is retired at the card value the live site showed on 2026-12-09", () => {
+    const p = pack("shimmering-gem-pack");
+    expect(p.retired).toBe(true);
+    expect(p.retiredOn).toBe("2026-12-09");
+    // NA card at the 28,000 exchange seed: 200x1,317 + 5x75,000 + 20x29,474 (100 BC per ticket).
+    expect(p.frozenTotal).toBe(1227880);
+  });
 
   it("the Harvest Paradise Pack is Paradise Special Pack II plus an Elysian ticket, minus 10 Abidos chests", () => {
     const harvest = packValue(pack("harvest-paradise-pack"), map).total;

@@ -10,7 +10,7 @@ describe("PACKS", () => {
   it("has all 47 packs", () => {
     expect(PACKS.length).toBe(47);
   });
-  it("lists exactly the 7 non-retired packs (post-2026-11-18: the Autumn packs retired)", () => {
+  it("lists exactly the 6 non-retired packs (post-2026-12-09: the Shimmering Gem Pack retired)", () => {
     const active = PACKS.filter((p) => !p.retired).map((p) => p.slug).sort();
     expect(active).toEqual(
       [
@@ -21,7 +21,6 @@ describe("PACKS", () => {
         "harvest-paradise-pack",
         "vestiges-of-the-end-normal-clear-pack",
         "vestiges-of-the-end-hard-clear-pack",
-        "shimmering-gem-pack",
       ].sort(),
     );
   });
