@@ -918,13 +918,17 @@ export const PACKS: Pack[] = [
     // its own tooltip (user capture 2026-11-20) then confirmed that exact name, Bound to Roster,
     // a pick of one Attack or Support Epic Astrogem Selection Chest. TJW labels it "Fixed Epic
     // Astrogem Selection Chest (Attack/Support)" and leaves it unpriced; it takes the Jump-Up
-    // chest's 75,000 here, like the Vestiges ones (DECISIONS 2026-11-20).
+    // chest's 75,000 here, like the Vestiges ones (DECISIONS 2026-11-20). Retired 2026-12-09 at
+    // its sales end (gone from the user's 12/09 shop capture). Its 20 reset tickets are priced in
+    // BC, so the frozen total carries the 28,000 exchange seed that was live at the freeze.
     name: "Shimmering Gem Pack",
     slug: "shimmering-gem-pack",
+    frozenTotal: 1227880, // NA card value captured 2026-12-09 (EU card showed 1,244,280)
     royalCrystalCost: 4200,
     maxPurchases: 5,
     limited: true,
-    retired: false,
+    retired: true,
+    retiredOn: "2026-12-09",
     contents: [
       { chest: "T4 Gem Chest (Lv. 3)", qty: 200 },
       { chest: "Fixed Epic Astrogem Selection Chest", qty: 5 },
