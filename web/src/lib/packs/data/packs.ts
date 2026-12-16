@@ -947,7 +947,7 @@ export const PACKS: Pack[] = [
     // Successor to the retired Harvest Paradise Pack: its first five lines, same quantities, with
     // the 20 Abidos Fusion Material Chests dropped, at 2,500 RC (was 2,800). Every cell
     // pixel-matches Harvest's window (0.00 mean abs diff; the next-best cell scores 40+). The
-    // tickets are assumed Season 4 like Harvest's (the art is identical across seasons).
+    // tickets are Season 4 (user 2026-12-16; Paradise Season 4 ends 01/13/2027).
     // 5 per roster, no purchase-count reset shown, sales end 12/30/2026.
     name: "Winter Paradise Pack",
     slug: "winter-paradise-pack",
