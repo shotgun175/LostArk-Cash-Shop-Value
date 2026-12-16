@@ -744,7 +744,8 @@ export const PACKS: Pack[] = [
     // 2026-08-12 Paradise Special Pack (5,400 RC) in the same order, with T4 Gem Chests
     // 120 -> 125, at 5,100 RC. 5 per roster, purchase count resets 10/31/2026. The ticket art is
     // identical across seasons, so all four tickets were confirmed "(Season 4)" from in-game
-    // tooltips (Paradise Season 4 runs 07/15/2026 to 02/03/2027), as was the Abidos chest's 100
+    // tooltips (Paradise Season 4 runs 07/15/2026 to 01/13/2027 per the in-game Season Period
+    // on 2026-12-16; the tooltips had said 02/03/2027), as was the Abidos chest's 100
     // per chest. No [Limited] banner in-game; tagged limited like the rest of the Paradise line
     // since it is a one-off timed sale. Retired 2026-11-18 at its sales end; succeeded by the
     // Harvest Paradise Pack (2,800 RC).
@@ -947,7 +948,7 @@ export const PACKS: Pack[] = [
     // Successor to the retired Harvest Paradise Pack: its first five lines, same quantities, with
     // the 20 Abidos Fusion Material Chests dropped, at 2,500 RC (was 2,800). Every cell
     // pixel-matches Harvest's window (0.00 mean abs diff; the next-best cell scores 40+). The
-    // tickets are Season 4 (user 2026-12-16; Paradise Season 4 ends 01/13/2027).
+    // tickets are Season 4 (user 2026-12-16; the in-game Season Period ends 01/13/2027).
     // 5 per roster, no purchase-count reset shown, sales end 12/30/2026.
     name: "Winter Paradise Pack",
     slug: "winter-paradise-pack",
