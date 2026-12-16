@@ -7,10 +7,10 @@ import { BAKED, TRADE_UP, RELIC_ENGRAVING_SLUGS } from "../src/lib/packs/data/co
 
 describe("PACKS", () => {
   // Guards against a retired pack being dropped by accident; update the count on each rotation.
-  it("has all 47 packs", () => {
-    expect(PACKS.length).toBe(47);
+  it("has all 48 packs", () => {
+    expect(PACKS.length).toBe(48);
   });
-  it("lists exactly the 6 non-retired packs (post-2026-12-09: the Shimmering Gem Pack retired)", () => {
+  it("lists exactly the 6 non-retired packs (post-2026-12-16: Winter Paradise replaced Harvest Paradise)", () => {
     const active = PACKS.filter((p) => !p.retired).map((p) => p.slug).sort();
     expect(active).toEqual(
       [
@@ -18,9 +18,10 @@ describe("PACKS", () => {
         "monthly-1200-crystal-pack",
         "monthly-t4-growth-support",
         // 2026-11-18 rotation, from the user's purchase-window and tooltip captures
-        "harvest-paradise-pack",
         "vestiges-of-the-end-normal-clear-pack",
         "vestiges-of-the-end-hard-clear-pack",
+        // 2026-12-16 rotation
+        "winter-paradise-pack",
       ].sort(),
     );
   });

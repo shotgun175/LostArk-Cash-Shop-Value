@@ -839,13 +839,18 @@ export const PACKS: Pack[] = [
     // tooltips confirmed the Legendary ticket is Season 4 (the art is identical across seasons;
     // the other two tickets are assumed Season 4 with it, one Paradise season) and the Abidos
     // chest is the Epic 100-per-chest one.
-    // 5 per roster, purchase count resets 11/30/2026, sales end 12/16/2026.
+    // 5 per roster, purchase count resets 11/30/2026, sales end 12/16/2026. Retired 2026-12-16
+    // at its sales end (gone from the user's 12/16 shop capture); succeeded by the Winter
+    // Paradise Pack. Frozen on reset day while the feed was paused for maintenance, so the total
+    // carries the pre-maintenance prices (about 06:00Z) at the 28,000 exchange seed.
     name: "Harvest Paradise Pack",
     slug: "harvest-paradise-pack",
+    frozenTotal: 844490, // NA card value captured 2026-12-16 (EU card showed 833,586)
     royalCrystalCost: 2800,
     maxPurchases: 5,
     limited: true,
-    retired: false,
+    retired: true,
+    retiredOn: "2026-12-16",
     contents: [
       { chest: "Epic Hell Key of Destiny Exchange Ticket (Season 4)", qty: 2 },
       { chest: "Legendary Hell Key of Destiny Exchange Ticket (Season 4)", qty: 1 },
@@ -933,6 +938,29 @@ export const PACKS: Pack[] = [
       { chest: "T4 Gem Chest (Lv. 3)", qty: 200 },
       { chest: "Fixed Epic Astrogem Selection Chest", qty: 5 },
       { chest: "Astrogem Processing Reset Ticket", qty: 20 },
+    ],
+  },
+  // --- 2026-12-16 rotation (from the user's 2026-12-16 Packages and purchase-window captures;
+  // TJW's build of that morning predates the reset and does not list it). The other new tile,
+  // [Recommended] Memories of Winter (3,800 RC), is cosmetic and skipped. ---
+  {
+    // Successor to the retired Harvest Paradise Pack: its first five lines, same quantities, with
+    // the 20 Abidos Fusion Material Chests dropped, at 2,500 RC (was 2,800). Every cell
+    // pixel-matches Harvest's window (0.00 mean abs diff; the next-best cell scores 40+). The
+    // tickets are assumed Season 4 like Harvest's (the art is identical across seasons).
+    // 5 per roster, no purchase-count reset shown, sales end 12/30/2026.
+    name: "Winter Paradise Pack",
+    slug: "winter-paradise-pack",
+    royalCrystalCost: 2500,
+    maxPurchases: 5,
+    limited: true,
+    retired: false,
+    contents: [
+      { chest: "Epic Hell Key of Destiny Exchange Ticket (Season 4)", qty: 2 },
+      { chest: "Legendary Hell Key of Destiny Exchange Ticket (Season 4)", qty: 1 },
+      { chest: "Elysian Attempt +1 Exchange Ticket (Season 4)", qty: 3 },
+      { chest: "(NEW) Ebony Cube Entrance Ticket Selection Chest II", qty: 5 },
+      { chest: "T4 Gem Chest (Lv. 3)", qty: 50 },
     ],
   },
 ];
