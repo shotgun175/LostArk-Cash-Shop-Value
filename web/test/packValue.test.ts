@@ -797,6 +797,13 @@ describe("2026-11-18 rotation packs (self-goldens at the pinned fixture)", () =>
     expect(p.frozenTotal).toBe(1227880);
   });
 
+  it("the Harvest Paradise Pack is retired at the card value the live site showed on 2026-12-16", () => {
+    const p = pack("harvest-paradise-pack");
+    expect(p.retired).toBe(true);
+    expect(p.retiredOn).toBe("2026-12-16");
+    expect(p.frozenTotal).toBe(844490);
+  });
+
   it("the Harvest Paradise Pack is Paradise Special Pack II plus an Elysian ticket, minus 10 Abidos chests", () => {
     const harvest = packValue(pack("harvest-paradise-pack"), map).total;
     expect(harvest - packValue(pack("paradise-special-pack-ii-2"), map).total).toBe(3000 - 10 * 13700);
@@ -826,5 +833,22 @@ describe("2026-11-18 rotation packs (self-goldens at the pinned fixture)", () =>
     expect(hard.lines.find((l) => l.slug === "gold")).toMatchObject({ gold: 200000, isBound: true });
     const normal = packValue(pack("vestiges-of-the-end-normal-clear-pack"), map);
     expect(normal.lines.find((l) => l.slug === "gold")).toMatchObject({ gold: 100000, isBound: true });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 2026-12-16 rotation: the Winter Paradise Pack. Self-golden on the pinned fixture.
+// ---------------------------------------------------------------------------
+describe("2026-12-16 rotation packs (self-goldens at the pinned fixture)", () => {
+  const map = buildPriceMap(NAE);
+
+  it("winter-paradise-pack: total 708775 on the fixture", () => {
+    // 2xVI-epic(159,450) + 1xVI(231,145) + 3x3,000 + 5x16,776 + 50x1,317
+    expect(packValue(pack("winter-paradise-pack"), map).total).toBe(708775);
+  });
+
+  it("the Winter Paradise Pack is the Harvest Paradise Pack minus its 20 Abidos chests", () => {
+    const winter = packValue(pack("winter-paradise-pack"), map).total;
+    expect(packValue(pack("harvest-paradise-pack"), map).total - winter).toBe(20 * 13700);
   });
 });
