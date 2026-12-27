@@ -852,3 +852,27 @@ describe("2026-12-16 rotation packs (self-goldens at the pinned fixture)", () =>
     expect(packValue(pack("harvest-paradise-pack"), map).total - winter).toBe(20 * 13700);
   });
 });
+
+// ---------------------------------------------------------------------------
+// 2026-12-27 additions: the Winter Gem Pack and the Winter Growth Package. Self-goldens
+// hand-computed on the pinned fixture, no exchange input (the reset tickets stay unpriced here).
+// ---------------------------------------------------------------------------
+describe("2026-12-27 packs (self-goldens at the pinned fixture)", () => {
+  const map = buildPriceMap(NAE);
+
+  it("winter-gem-pack: total 383040 on the fixture", () => {
+    // 120x1,317 + 3x75,000 (fixed epic) + 20x0 (reset tickets)
+    expect(packValue(pack("winter-gem-pack"), map).total).toBe(383040);
+  });
+
+  it("prices the Winter Gem Pack's 20 reset tickets off the exchange input", () => {
+    // gold/BC 200: each reset ticket is 100 BC x 200 = 20,000.
+    const mapBc = buildPriceMap(NAE, { blueCrystalGold: 200 });
+    expect(packValue(pack("winter-gem-pack"), mapBc).total).toBe(383040 + 20 * 20000);
+  });
+
+  it("winter-growth-package: total 756000 on the fixture", () => {
+    // 20x1000x29 + 60x1000x0.92 + 20x20x47 + 20x20x171 + 50x3000x0.224
+    expect(packValue(pack("winter-growth-package"), map).total).toBe(756000);
+  });
+});

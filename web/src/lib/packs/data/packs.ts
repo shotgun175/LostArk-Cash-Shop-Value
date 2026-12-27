@@ -964,4 +964,40 @@ export const PACKS: Pack[] = [
       { chest: "T4 Gem Chest (Lv. 3)", qty: 50 },
     ],
   },
+  // --- 2026-12-27 additions (from the user's purchase-window, tooltip and View Details captures of
+  // that day; TJW's 2026-12-26 build lists the same contents). ---
+  {
+    // Every chest name confirmed on its in-game tooltip. The fixed epic is a pick of one Attack or
+    // Support Epic Astrogem Selection Chest, Bound to Roster, as in the retired Shimmering Gem Pack,
+    // and takes the same 75,000 (DECISIONS 2026-11-20). The reset tickets are priced in BC, so they
+    // follow the exchange input. 5 per roster, no purchase-count reset shown, sales end 01/06/2027.
+    name: "Winter Gem Pack",
+    slug: "winter-gem-pack",
+    royalCrystalCost: 2500,
+    maxPurchases: 5,
+    limited: true,
+    retired: false,
+    contents: [
+      { chest: "T4 Gem Chest (Lv. 3)", qty: 120 },
+      { chest: "Fixed Epic Astrogem Selection Chest", qty: 3 },
+      { chest: "Astrogem Processing Reset Ticket", qty: 20 },
+    ],
+  },
+  {
+    // Chest names and per-chest amounts (1,000 / 1,000 / 20 / 20) read from the View Details list.
+    // 5 per roster, no purchase-count reset shown, sales end 01/06/2027.
+    name: "Winter Growth Package",
+    slug: "winter-growth-package",
+    royalCrystalCost: 3800,
+    maxPurchases: 5,
+    limited: true,
+    retired: false,
+    contents: [
+      { chest: "Crystallized Destiny Destruction Stone Pouch", qty: 20 },
+      { chest: "Crystallized Destiny Guardian Stone Pouch", qty: 60 },
+      { chest: "Great Destiny Leapstone Chest", qty: 20 },
+      { chest: "Superior Abidos Fusion Material Chest", qty: 20 },
+      { chest: "Destiny Shard Pouch (L)", qty: 50 },
+    ],
+  },
 ];
