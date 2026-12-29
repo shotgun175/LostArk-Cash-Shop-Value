@@ -11,9 +11,11 @@ vi.mock("$app/state", () => ({ page: { url: new URL("http://localhost/") } }));
 const children = createRawSnippet(() => ({ render: () => "<p>page</p>" }));
 const savedNow = app.now;
 
-function navLabels(): string[] {
+/** The tab labels as wide screens ("long") or phones ("short") show them; CSS hides the other. */
+function navLabels(shown: "long" | "short" = "long"): string[] {
   const nav = render(Layout, { props: { children } }).body.match(/<nav[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
-  return [...nav.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
+  const hidden = new RegExp(`<span class="${shown === "long" ? "short" : "long"}[^>]*>[^<]*</span>`, "g");
+  return [...nav.matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)].map((m) => m[1].replace(hidden, "").replace(/<[^>]+>/g, ""));
 }
 
 afterAll(() => {
@@ -29,6 +31,7 @@ describe("layout nav", () => {
       "Bonus Room",
       "Ark Pass",
       "Jump-Up Boost",
+      "Hell rewards",
       "Hell Key math",
       "Prices",
     ]);
@@ -36,7 +39,12 @@ describe("layout nav", () => {
 
   it("hides the Bonus Room tab once the room has ended", () => {
     app.now = Date.parse("2026-11-19T00:00:00Z");
-    expect(navLabels()).toEqual(["Packs", "Mari's Shop", "Ark Pass", "Jump-Up Boost", "Hell Key math", "Prices"]);
+    expect(navLabels()).toEqual(["Packs", "Mari's Shop", "Ark Pass", "Jump-Up Boost", "Hell rewards", "Hell Key math", "Prices"]);
+  });
+
+  it("uses short labels on phones, and never more tabs than two rows of four", () => {
+    app.now = Date.parse("2026-10-25T12:00:00Z");
+    expect(navLabels("short")).toEqual(["Packs", "Mari's Shop", "Bonus Room", "Ark Pass", "Jump-Up", "Hell rewards", "Hell math", "Prices"]);
   });
 
   it("renders the Your values bar between the header and the page", () => {

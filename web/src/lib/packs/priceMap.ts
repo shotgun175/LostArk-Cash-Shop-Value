@@ -7,6 +7,8 @@
 //   5. blue-crystal currency + BC-store-costed items (optional), priced off the F4 gold input
 //   6. the Basic Life Energy Potion default (lifeEnergy.ts: 3,000 LE x logging gold per LE at
 //      live timber prices) unless the user set a value (2026-10-25)
+//      With `opts.tokens`, every price above is then swapped for its Part 2 estimate
+//      (tokenValues.ts), and of the layers below only the keys and the relic recipe are computed
 //   7. computed EV overrides for the hell/netherworld keys and the ebony cubes
 //   8. relic-recipe override (max engraving)
 //   9. the Stone of Soaring Engraving Setting Kit (Bonus Room): 9 pheons with Include pheons on,
@@ -30,6 +32,7 @@ import { hellKeyEv, cubeEv, relicRecipe, pheonGold } from "./ev";
 import { withTapPrices, type TapOverrides } from "./tapPrices";
 import { potionDefault } from "./lifeEnergy";
 import { T4_GEM_LEVELS, gemBaseline, gemPriceAt } from "./gems";
+import { toTokenPrices, type TokenUnits } from "./tokenValues";
 import type { Region } from "../api";
 
 // The Bonus Room's Stone of Soaring Engraving Setting Kit: untradable, so like the hell keys'
@@ -54,7 +57,7 @@ export const COMPUTED_PRICE_NOTES: ReadonlyMap<string, string> = new Map([
 
 export function buildPriceMap(
   regionPrices: Record<string, number>,
-  opts: { blueCrystalGold?: number; tapOverrides?: TapOverrides; includePheons?: boolean; region?: Region } = {},
+  opts: { blueCrystalGold?: number; tapOverrides?: TapOverrides; includePheons?: boolean; region?: Region; tokens?: TokenUnits | null } = {},
 ): Record<string, number> {
   const m0: Record<string, number> = { ...BAKED, ...regionPrices };
   // T4 gems (gems.ts, DECISIONS 2026-10-25): every level follows the region's Lv. 8 baseline (the
@@ -65,7 +68,7 @@ export function buildPriceMap(
   for (const [slug, level] of Object.entries(T4_GEM_LEVELS)) {
     if (!(slug in regionPrices)) m0[slug] = gemPriceAt(level, lv8);
   }
-  const m = withTapPrices(m0, opts.tapOverrides);
+  let m = withTapPrices(m0, opts.tapOverrides);
   // Blue Crystal ("Crystal" in the 1200 Crystal Pack) is not AH-traded: it's the F4 exchange
   // currency, valued at the shared gold input / 95 (one exchange listing = 238 RC = 95 BC).
   // Injected before the key EVs (TJW's order) so Include pheons can read the pheon price; it
@@ -89,6 +92,16 @@ export function buildPriceMap(
   if (!(LIFE_ENERGY_POTION in regionPrices)) {
     const potion = potionDefault(m);
     if (potion !== null) m[LIFE_ENERGY_POTION] = potion;
+  }
+  // Token values (tokenValues.ts): swap every price above for its Part 2 estimate, then average the
+  // keys over the converted rewards (opened before Part 2, rewards kept). Cube tickets convert to
+  // tokens and the Soaring kit to silver, so neither is recomputed, and pheons play no part.
+  if (opts.tokens) {
+    m = toTokenPrices(m, opts.tokens);
+    for (const slug of Object.keys(HELL_KEY_MAP)) m[slug] = hellKeyEv(slug, m, { tokens: true });
+    const recipe = relicRecipe(m);
+    if (recipe > 0) m["relic-combat-engraving-recipe"] = recipe;
+    return m;
   }
   for (const slug of Object.keys(HELL_KEY_MAP)) {
     m[slug] = hellKeyEv(slug, m, { includePheons: opts.includePheons });

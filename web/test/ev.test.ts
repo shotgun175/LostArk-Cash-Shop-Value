@@ -19,7 +19,6 @@ import {
   PROBABILITIES,
   HELL_KEY_MAP,
   SKIP_COLUMNS,
-  WEALTH_BASE_MULT,
 } from "../src/lib/packs/data/hellRewards";
 import fixture from "./fixtures/tjw-nae-prices.json";
 
@@ -501,7 +500,7 @@ describe("lower-tier hellKeyEv self-goldens (our baseline)", () => {
   });
 });
 
-describe("hellKeyBreakdown candidates / wealth / rarity opts", () => {
+describe("hellKeyBreakdown candidates / base / rarity opts", () => {
   const map = buildPriceMap(NAE);
   it("exposes every present chest as a DESC-sorted candidate, 0-gold included, whose top value bounds bestPick", () => {
     // (re-baselined 2026-10-25: zero-gold chests count as offers, TJW 2026-10-21 rule) Was
@@ -537,11 +536,21 @@ describe("hellKeyBreakdown candidates / wealth / rarity opts", () => {
       "destiny-crystallized-guardian-stone": 50,
     };
     const f = hellKeyBreakdown("hell-key-of-destiny-vi", blueRich)!.floors.find((x) => x.range === "50 - 59")!;
-    expect(f.candidates.find((c) => c.column === "Stones")!.note).toBe("Pick Guardian (Blue)");
+    const blue = f.candidates.find((c) => c.column === "Stones")!;
+    expect(blue.note).toBe("Pick Guardian (Blue)");
+    // Counted and priced as the blue stones you get, three for each red one.
+    const red = hellKeyBreakdown("hell-key-of-destiny-vi", { ...blueRich, "destiny-crystallized-destruction-stone": 500 })!;
+    expect(blue.qty).toBe(3 * red.floors.find((x) => x.range === "50 - 59")!.candidates.find((c) => c.column === "Stones")!.qty);
+    expect(blue.unit).toBeCloseTo(50, 9);
+    expect(blue.gold).toBeCloseTo(blue.qty * 50, 6);
   });
-  it("baseWealth is exactly base x WEALTH_BASE_MULT and never leaks into ev", () => {
+  it("itemizes the base rewards, summing to the floor's base", () => {
     const plain = hellKeyBreakdown("hell-key-of-destiny-vi", map)!;
-    for (const f of plain.floors) expect(f.baseWealth).toBeCloseTo(f.base * WEALTH_BASE_MULT, 9);
+    for (const f of plain.floors) {
+      expect(f.baseLines.map((l) => l.column)).toEqual(["Base red stones", "Base blue stones", "Base leapstones", "Base shards"]);
+      expect(f.baseLines.reduce((s, l) => s + l.gold, 0)).toBeCloseTo(f.base, 9);
+    }
+    expect(hellKeyBreakdown("netherworld-flame-key-vi", map)!.floors.every((f) => f.baseLines.length === 0)).toBe(true);
     expect(plain.ev).toBeCloseTo(hellKeyEv("hell-key-of-destiny-vi", map), 9);
   });
   it("rarity override changes the weighting; unsupported columns clamp", () => {

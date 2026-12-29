@@ -13,7 +13,11 @@
   import { displayName } from "$lib/catalog";
   import ItemIcon from "../ItemIcon.svelte";
   import PriceEdit from "./PriceEdit.svelte";
+  import TokenLine from "./TokenLine.svelte";
+  import { tokenView } from "$lib/packs/tokenView.svelte";
+  import { tokenFate } from "$lib/packs/tokenValues";
   import { base } from "$app/paths";
+  import PhoneFold from "../PhoneFold.svelte";
 
   // The same fully layered map the Packs tab values against (layeredPrices(): baked seeds + live +
   // tap prices + BC items off the F4 input). Nothing on this track is a raw feed slug, so the raw
@@ -42,10 +46,10 @@
 <div class="ju">
   <h2>Jump-Up Boost</h2>
   <p class="note">
-    Mokoko Base Camp <strong>Jump-Up Boost</strong>. Buying <strong>Powerpass Premium</strong> ({rc} RC)
+    <PhoneFold label="What this covers">Mokoko Base Camp <strong>Jump-Up Boost</strong>. Buying <strong>Powerpass Premium</strong> ({rc} RC)
     unlocks the locked right-hand chest at each of the {levels} Main Mission milestones (Reach Equipped
     Item Lv. 1,700 to 1,720). Only those paid chests are valued here; the free left-hand chests and the
-    Sub Mission point shop are not included.
+    Sub Mission point shop are not included.</PhoneFold>
   </p>
 
   <div class="summary">
@@ -61,6 +65,7 @@
     </div>
   </div>
 
+  {#if !tokenView.on}
   <p class="note">
     Bound Lv. 8 Brilliant Gems are valued at the region's Lv. 8 gem price. Fixed Epic Astrogem
     Selection Chests default to 75,000 gold each. Crystalline Aura Plus is valued at its store cost (510 BC
@@ -73,6 +78,7 @@
     go back to the default. Your prices are saved per region and used on every tab that shows the
     same item.{#if customSlugs.length > 0}{" "}<span class="custom"><span><b class="num">{customSlugs.length}</b> custom price{customSlugs.length === 1 ? "" : "s"}</span> <button class="reset" title="Clear the prices entered for this tab's rewards" onclick={resetPrices}>reset</button></span>{/if}
   </p>
+  {/if}
 
   <div class="tscroll">
   <table>
@@ -98,6 +104,7 @@
                 <!-- {" "}: Svelte drops a tag's leading space, which glued "(Bound)" to the name and
                      made "Bracelet(Bound)" one word too wide for a phone. -->
                 <span class="rname">{displayName(l.slug)}</span>{#if l.isBound}<span class="bound">{" "}(Bound)</span>{/if}
+                <TokenLine slug={l.slug} qty={l.qty} />
                 {#if l.chest.replace(/ \(Bound\)$/, "") !== displayName(l.slug)}<span class="chestnote">{l.chestQty}× {l.chest}</span>{/if}
               {/if}
             </td>
@@ -106,9 +113,9 @@
                  keeps the plain dash rather than inviting a price that would pin it. -->
             <td class="right price">{#if l.unresolved}<span class="num muted">—</span>{:else}<PriceEdit
                 slug={l.slug} value={l.priced ? l.perUnit : null} readOnly={!!l.isCurrency}
-                readOnlyTitle="Gold counts at face value." emptyText={l.slug in BC_COSTS ? "—" : "set price"}
+                readOnlyTitle="Gold counts at face value." emptyText={l.slug in BC_COSTS || tokenView.on ? "—" : "set price"}
                 title="Click to enter your own value" editLabel="Edit unit price for" />{/if}</td>
-            <td class="right num accent">{#if l.priced}{formatGold(l.gold)}{:else}<span class="warn">no price</span>{/if}</td>
+            <td class="right num accent">{#if l.priced}{formatGold(l.gold)}{:else}<span class="warn">{tokenView.on && tokenFate(l.slug) === "unknown" ? "unknown" : "no price"}</span>{/if}</td>
           </tr>
         {/each}
       {/each}
@@ -120,9 +127,9 @@
   </div>
 
   <p class="note">
-    Two values from Your values move this tab: the F4 exchange prices the Crystalline Aura Plus and
+    {#if !tokenView.on}Two values from Your values move this tab: the F4 exchange prices the Crystalline Aura Plus and
     sets the vs-F4 baseline, and the Lv. 8 gem price values the gems (a gem's unit price here is that
-    same setting). A price you enter for the aura replaces its exchange-based value. The cumulative
+    same setting). A price you enter for the aura replaces its exchange-based value.{/if} The cumulative
     figure on each level row is what you'd have banked if that is the last milestone you reach.
   </p>
 </div>

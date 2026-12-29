@@ -56,8 +56,10 @@ export interface BarUse {
 /** Datasets the route rules read; tests pass their own. */
 export interface Datasets {
   now: number; // the Bonus Room tab lists nothing outside its window
+  tokens?: boolean; // Token values are on, which no pheon, potion or cube gem value reaches
   packs?: readonly Pack[];
   room?: BonusRoom | null;
+  hellKey?: string; // the key picked on Hell rewards
 }
 
 const NONE: BarUse = { keys: [], stones: false, kit: false };
@@ -95,21 +97,23 @@ function packChests(p: Pick<Pack, "contents" | "customSelection">): string[] {
  *
  * Args:
  *   use: the page's listed slugs and which comparisons it shows.
+ *   tokens: Token values are on. Ability stones and the Soaring kit become silver, the potion's
+ *     value is unknown and cube tickets convert as tickets, so those settings change nothing.
  *
  * Returns:
  *   The relevant value keys in display order, and whether Ability stones or the Soaring kit
  *   are listed (the pheons hint names them).
  */
-export function barUse(use: PageUse): BarUse {
+export function barUse(use: PageUse, tokens = false): BarUse {
   const slugs = [...use.slugs];
-  const stones = slugs.some((s) => s in HELL_KEY_MAP && keyHasPheons(s));
-  const kit = use.slugs.has(SOARING_KIT);
+  const stones = !tokens && slugs.some((s) => s in HELL_KEY_MAP && keyHasPheons(s));
+  const kit = !tokens && use.slugs.has(SOARING_KIT);
   const pheons = stones || kit;
-  const potion = use.slugs.has(LIFE_ENERGY_POTION);
+  const potion = !tokens && use.slugs.has(LIFE_ENERGY_POTION);
   const on: Record<ValueKey, boolean> = {
     exchange: use.vsExchange || pheons || potion || slugs.some((s) => F4_PRICED.has(s)),
     g2g: use.vsG2G,
-    gem: slugs.some((s) => s in T4_GEM_LEVELS || cubeHasGems(s)),
+    gem: slugs.some((s) => s in T4_GEM_LEVELS || (!tokens && cubeHasGems(s))),
     potion,
     pheons,
   };
@@ -160,6 +164,11 @@ export function pageUse(path: string, data: Datasets): PageUse | null {
       return { slugs: chestSlugs(JUMP_UP_LEVELS.flatMap((l) => l.rewards.map((r) => r.chest))), vsExchange: true, vsG2G: false };
     case "/hell-key":
       return { slugs: new Set(Object.keys(HELL_KEY_MAP)), vsExchange: false, vsG2G: false };
+    case "/hell-rewards": {
+      // Netherworld floors list a chest of Lv. 8 gems with its worth at the gem price.
+      const gems = HELL_TIERS[HELL_KEY_MAP[data.hellKey ?? ""]?.tierLabel]?.columns.includes("Lv. 8 Gems");
+      return { slugs: new Set([...Object.keys(HELL_KEY_MAP), ...(gems ? [GEM_LV8_SLUG] : [])]), vsExchange: false, vsG2G: false };
+    }
     default:
       return null;
   }
@@ -168,7 +177,7 @@ export function pageUse(path: string, data: Datasets): PageUse | null {
 /** The bar's content for a route: `barUse` of its page, or no values for a page that has none. */
 export function valuesForPath(path: string, data: Datasets): BarUse {
   const use = pageUse(path, data);
-  return use ? barUse(use) : NONE;
+  return use ? barUse(use, data.tokens) : NONE;
 }
 
 /** How a typed value box should change its stored override. */

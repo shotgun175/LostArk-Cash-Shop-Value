@@ -14,8 +14,9 @@ const GEMS = ["lv-1-gem", "lv-2-gem", "lv-3-gem", "lv-8-gem"];
 const OLD_GEMS = { "lv-1-gem": 171, "lv-2-gem": 514, "lv-3-gem": 1850, "lv-8-gem": 375000 };
 
 describe("gemPriceAt and the regional defaults", () => {
-  it("defaults the Lv. 8 baseline to NA 320,000 and EU 340,000", () => {
-    expect(GEM_LV8_DEFAULT).toEqual({ nae: 320000, euc: 340000 });
+  it("ships a Lv. 8 default of NA 260,000 and EU 340,000", async () => {
+    vi.resetModules(); // past the fixed prices test/setup.ts gives every other test
+    expect((await import("../src/lib/packs/gems")).GEM_LV8_DEFAULT).toEqual({ nae: 260000, euc: 340000 });
   });
 
   it("lists the four T4 gem slugs with their levels", () => {
@@ -133,6 +134,7 @@ describe("layeredPrices reads the current region's baseline", () => {
     const { app } = await import("../src/lib/app.svelte");
     const { overrides } = await import("../src/lib/packs/overrides.svelte");
     const { layeredPrices } = await import("../src/lib/packs/prices.svelte");
+    const { GEM_LV8_DEFAULT: shipped } = await import("../src/lib/packs/gems"); // a fresh copy, like the store's
     app.status = "ok";
     app.payload = {
       schema_version: 1,
@@ -144,12 +146,12 @@ describe("layeredPrices reads the current region's baseline", () => {
       bundles: {},
     } as unknown as typeof app.payload;
     app.region = "nae";
-    expect(layeredPrices()["lv-3-gem"]).toBe(320000 / 243);
+    expect(layeredPrices()["lv-3-gem"]).toBe(shipped.nae / 243);
     app.region = "euc";
-    expect(layeredPrices()["lv-3-gem"]).toBe(340000 / 243);
+    expect(layeredPrices()["lv-3-gem"]).toBe(shipped.euc / 243);
     overrides.set("euc", "lv-8-gem", 486000);
     expect(layeredPrices()["lv-3-gem"]).toBe(2000);
     app.region = "nae";
-    expect(layeredPrices()["lv-3-gem"]).toBe(320000 / 243);
+    expect(layeredPrices()["lv-3-gem"]).toBe(shipped.nae / 243);
   });
 });

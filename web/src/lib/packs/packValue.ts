@@ -89,7 +89,9 @@ export function valueChestOptions(
   qty: number,
   pickSlug?: string,
 ): ChestValue {
-  const options: ChestOptionValue[] = chest.outputs.map((o) => {
+  const own = chest.standsFor;
+  const outputs: Chest["outputs"] = own !== undefined && own in prices ? [{ slug: own, qtyPerChest: 1 }] : chest.outputs;
+  const options: ChestOptionValue[] = outputs.map((o) => {
     const perUnit = prices[o.slug] ?? 0;
     const perChestGold = Math.round(perUnit * o.qtyPerChest);
     return {

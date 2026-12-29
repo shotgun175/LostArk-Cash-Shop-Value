@@ -6,11 +6,13 @@
   import { draftFor, commitDraft } from "$lib/packs/priceDraft";
   import { displayName } from "$lib/catalog";
   import { formatGold } from "$lib/format";
+  import { tokenView } from "$lib/packs/tokenView.svelte";
 
   // One unit-price cell with click-to-edit: a per-unit override for the slug, saved per region and
   // applied everywhere the slug appears. Shared by PackLinesTable (Packs, Bonus Room), the pack
   // drill-down and the Jump-Up tab. F4-derived and computed prices render read-only (buildPriceMap
-  // would out-layer an override), as do gold (bars count at face value, and an override would
+  // would out-layer an override), every price while Token values are on (they are converted, and an
+  // edit here sets today's price), as do gold (bars count at face value, and an override would
   // move every gold line site-wide) and anything the caller passes readOnly.
   let {
     slug,
@@ -68,10 +70,12 @@
 
 {#if F4_DERIVED_SLUGS.has(slug)}
   <span class="num price-ro" title="Priced from the F4 exchange input (gold / 95). Change the exchange input to change it.">{shown}</span>
-{:else if COMPUTED_PRICE_NOTES.has(slug)}
-  <span class="num price-ro" title={COMPUTED_PRICE_NOTES.get(slug)}>{shown}</span>
 {:else if slug === "gold"}
   <span class="num price-ro" title="Gold counts at face value.">{shown}</span>
+{:else if tokenView.on}
+  <span class="num price-ro" title="An estimate for after Part 2. Switch to Gold values to see today's price.">{shown}</span>
+{:else if COMPUTED_PRICE_NOTES.has(slug)}
+  <span class="num price-ro" title={COMPUTED_PRICE_NOTES.get(slug)}>{shown}</span>
 {:else if readOnly}
   <span class="num price-ro" title={readOnlyTitle || undefined}>{shown}</span>
 {:else if editing}

@@ -40,18 +40,16 @@ beforeEach(() => {
 });
 
 describe("hellSettings", () => {
-  it("defaults to the actual-rarity, wealth-off, no-override, pheons-excluded view", async () => {
+  it("defaults to the actual-rarity, no-override, pheons-excluded view", async () => {
     const s = await freshStore();
     expect(s.rarity).toBe("Actual");
-    expect(s.wealth).toBe(false);
     expect(s.tapOverride).toEqual({ nae: {}, euc: {} });
     expect(s.includePheons).toBe(false);
   });
 
-  it("round-trips wealth, Include pheons and tap overrides through storage; rarity resets to Actual", async () => {
+  it("round-trips Include pheons and tap overrides through storage; rarity resets to Actual", async () => {
     const a = await freshStore();
     a.setRarity("Ancient");
-    a.setWealth(true);
     a.setIncludePheons(true);
     a.setTapOverride("nae", { transferred: 1234, target: 20 });
     a.setTapOverride("euc", { circulated: 77, target: "auto" });
@@ -60,7 +58,6 @@ describe("hellSettings", () => {
     const b = await freshStore();
     // A what-if rarity is a lens, not a preference: every load starts at "Actual".
     expect(b.rarity).toBe("Actual");
-    expect(b.wealth).toBe(true);
     expect(b.includePheons).toBe(true);
     expect(b.tapOverride.nae).toEqual({ transferred: 1234, target: 20 });
     expect(b.tapOverride.euc).toEqual({ circulated: 77, target: "auto" });
@@ -89,11 +86,10 @@ describe("hellSettings", () => {
     expect(b.tapOverride.euc).toEqual({});
   });
 
-  it("turns wealth back off and remembers that too", async () => {
-    const a = await freshStore();
-    a.setWealth(true);
-    a.setWealth(false);
-    expect((await freshStore()).wealth).toBe(false);
+  it("drops the tab-wide Wealth flag an earlier build saved", async () => {
+    localStorage.setItem("csv.hellWealth", "1");
+    await freshStore();
+    expect(localStorage.getItem("csv.hellWealth")).toBeNull();
   });
 
   it("tolerates unparseable stored tap overrides", async () => {

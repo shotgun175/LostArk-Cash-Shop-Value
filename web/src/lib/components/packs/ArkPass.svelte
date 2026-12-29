@@ -9,6 +9,7 @@
   import { displayName } from "$lib/catalog";
   import ItemIcon from "../ItemIcon.svelte";
   import { base } from "$app/paths";
+  import PhoneFold from "../PhoneFold.svelte";
 
   // The same fully layered map the Packs tab values against, so the astrogem chests (baked) and
   // the Ebony Cube ticket chests (cube EV) get the gold they get on a pack card.
@@ -33,9 +34,9 @@
   <h2>Ark Pass</h2>
   <p class="season">{ARK_PASS_SEASON}</p>
   <p class="note">
-    Premium gives a reward at every level; Super Premium adds the same plus milestone rewards at
+    <PhoneFold label="How this is valued">Premium gives a reward at every level; Super Premium adds the same plus milestone rewards at
     levels 5/10/15/20/25/30 (skins and extras, not yet valued). Each selection reward defaults to its
-    highest-value option; expand “pick 1 of N” on a level to value it as a different choice.
+    highest-value option; expand “pick 1 of N” on a level to value it as a different choice.</PhoneFold>
   </p>
 
   <div class="summary">

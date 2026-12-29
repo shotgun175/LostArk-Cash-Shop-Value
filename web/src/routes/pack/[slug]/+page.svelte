@@ -16,6 +16,9 @@
   import ItemIcon from "$lib/components/ItemIcon.svelte";
   import GoldRate from "$lib/components/packs/GoldRate.svelte";
   import PriceEdit from "$lib/components/packs/PriceEdit.svelte";
+  import TokenLine from "$lib/components/packs/TokenLine.svelte";
+  import { tokenView } from "$lib/packs/tokenView.svelte";
+  import { uncountedNote } from "$lib/packs/tokenValues";
   import { base } from "$app/paths";
 
   let { data } = $props();
@@ -32,6 +35,9 @@
   const customPicksForView = $derived(pack.retired ? {} : customSel.map);
   const value = $derived(packValue(pack, prices, picksForView, cashPerRc(app.region), pack.retired, customPicksForView));
   const chests = $derived(packDetail(pack, prices, picksForView, customPicksForView));
+  // Token values: the counted items whose value after Part 2 is unknown. A retired pack's total is
+  // its frozen gold, which leaves nothing out.
+  const uncounted = $derived(tokenView.on && !pack.retired ? uncountedNote(value.lines.map((l) => l.slug), displayName) : null);
   // Choose-N-of-M packs: the currently counted option chests (drives the checkboxes).
   const countedChests = $derived(pack.customSelection ? chests.filter((c) => c.counted).map((c) => c.chest) : []);
   const sym = $derived(currencySymbol(app.region)); // $ for NA, € for EU — RC priced per region
@@ -88,12 +94,12 @@
       {#if readOnly}
         <div class="retired-banner">
           <span class="rb-pill">retired</span>
-          <span>This pack is no longer offered in-game{pack.retiredOn ? ` (removed ${pack.retiredOn})` : ""}. The totals are its value at retirement; material prices below are current, kept for historical reference.</span>
+          <span>This pack is no longer offered in-game{pack.retiredOn ? ` (removed ${pack.retiredOn})` : ""}. The totals are its value at retirement, in gold; {tokenView.on ? "the values below are today's Token values" : "material prices below are current"}, kept for historical reference.</span>
         </div>
       {:else}
         <p class="hint">
-          Click any market price to enter your own AH value (empty it to go back to the default), or
-          click a selection-chest option to value
+          {#if tokenView.on}Click{:else}Click any market price to enter your own AH value (empty it to go back to the default), or
+          click{/if} a selection-chest option to value
           the pack with your pick; changes apply site-wide until reset. The highest-value option (✓)
           counts by default.
         </p>
@@ -159,6 +165,7 @@
         {/if}
       </div>
 
+  {#if uncounted}<p class="part2-note">{uncounted}</p>{/if}
   {#each chests as c (c.chest)}
     <div class="chest" class:uncounted={!c.counted}>
       <div class="chest-head">
@@ -213,6 +220,7 @@
                   {:else}
                     {displayName(o.slug)}{#if o.isBound}<span class="bound"> (Bound)</span>{/if}{#if c.isSelection && o.chosen}<span class="pick">✓ counts</span>{/if}
                   {/if}
+                  <TokenLine slug={o.slug} qty={o.totalQty} />
                 </td>
                 <td class="right num">{o.totalQty.toLocaleString("en-US")}</td>
                 <td class="right price">
@@ -239,6 +247,7 @@
 </section>
 
 <style>
+  .part2-note { color: #f0b341; font-size: 12.5px; margin: 10px 0 0; }
   .detail {
     --bg: #0e1116; --panel: #161b22; --panel-2: #1f242c; --border: #30363d;
     --text: #e6edf3; --muted: #9aa4b2; --accent: #ffd166; --good: #6ed47a; --bad: #ef6f6c;

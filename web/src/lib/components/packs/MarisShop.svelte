@@ -10,6 +10,9 @@
   import { MARIS_WARES, BC_PER_BUNDLE } from "$lib/packs/data/marisShop";
   import { formatGold, formatSignedPct } from "$lib/format";
   import ItemIcon from "../ItemIcon.svelte";
+  import TokenLine from "./TokenLine.svelte";
+  import { tokenView } from "$lib/packs/tokenView.svelte";
+  import PhoneFold from "../PhoneFold.svelte";
 
   // The layered map (like every pack-valuing view), so user settings apply and the untradable
   // Basic Life Energy Potion gets its logging default (or the user's value from Your values).
@@ -26,7 +29,7 @@
       // The potion and the soaring kit are not on the AH, so their values carry a footnote marker.
       const potion = w.slug === LIFE_ENERGY_POTION && ahValue != null;
       const kit = w.slug === SOARING_KIT && ahValue != null;
-      const mark = potion ? { sym: "*", note: "maris-potion-note" } : kit ? { sym: "†", note: "maris-kit-note" } : null;
+      const mark = tokenView.on ? null : potion ? { sym: "*", note: "maris-potion-note" } : kit ? { sym: "†", note: "maris-kit-note" } : null;
       return { w, goldCost, ahValue, savings, savingsPct, potion, kit, mark };
     }),
   );
@@ -43,7 +46,7 @@
   // The kit footnote, shown while the kit row is priced (always, since the map always holds the
   // kit). The value comes from the map; the Include pheons setting only picks the wording.
   const kitNote = $derived.by(() => {
-    if (!rows.some((r) => r.kit)) return null;
+    if (tokenView.on || !rows.some((r) => r.kit)) return null; // Token values: the row itself says what a kit becomes
     return { on: hellSettings.includePheons, perKit: PHEONS_PER_ABILITY_STONE * pheonGold(prices) };
   });
 </script>
@@ -51,10 +54,10 @@
 <div class="maris">
   <h2>Mari's Shop</h2>
   <p class="note">
-    Wares cost blue crystals (BC), which you buy with gold at the F4 exchange rate (set in Your
-    values), so the gold cost is <b>BC × (F4 gold ÷ {BC_PER_BUNDLE})</b>. "Savings vs AH" compares that
-    to buying the same items outright on the Auction House at current prices (your Packs-page price
-    edits apply here too).
+    <PhoneFold label="How this is worked out">Wares cost blue crystals (BC), which you buy with gold at the F4 exchange rate (set in Your
+    values), so the gold cost is <b>BC × (F4 gold ÷ {BC_PER_BUNDLE})</b>. "{tokenView.on ? "Savings" : "Savings vs AH"}" compares that
+    {#if tokenView.on}to what the same items could be worth after Part 2.{:else}to buying the same items outright on the Auction House at current prices (your Packs-page price
+    edits apply here too).{/if}</PhoneFold>
   </p>
 
   <div class="tscroll">
@@ -63,18 +66,18 @@
       <tr>
         <th class="ic-col" aria-label="icon"></th><th>Material</th>
         <th class="right">Qty</th><th class="right">BC cost</th>
-        <th class="right">Cost in gold</th><th class="right">AH value</th><th class="right">Savings vs AH</th>
+        <th class="right">Cost in gold</th><th class="right">{tokenView.on ? "Token value" : "AH value"}</th><th class="right">{tokenView.on ? "Savings" : "Savings vs AH"}</th>
       </tr>
     </thead>
     <tbody>
       {#each rows as r (r.w.name)}
         <tr>
           <td class="ic-col">{#if r.w.icon ?? r.w.slug}<ItemIcon slug={(r.w.icon ?? r.w.slug)!} />{/if}</td>
-          <td>{r.w.name} <span class="bound">(Bound)</span></td>
+          <td>{r.w.name} <span class="bound">(Bound)</span>{#if r.w.slug}<TokenLine slug={r.w.slug} qty={r.w.qty} />{/if}</td>
           <td class="right num">{r.w.qty.toLocaleString("en-US")}</td>
           <td class="right num bc">{#if r.w.wasBc}<span class="vh">{"was "}</span><span class="was">{r.w.wasBc}</span><span class="vh">, now</span>{"\u00a0"}{/if}{r.w.bc} BC</td>
           <td class="right num">{formatGold(r.goldCost)}</td>
-          <td class="right num muted" aria-describedby={r.mark?.note}>{#if r.mark}<span class="fnum">{formatGold(r.ahValue ?? 0)}<sup class="fn" aria-hidden="true">{r.mark.sym}</sup></span>{:else}{r.ahValue == null ? "no price" : formatGold(r.ahValue)}{/if}</td>
+          <td class="right num muted" aria-describedby={r.mark?.note}>{#if r.mark}<span class="fnum">{formatGold(r.ahValue ?? 0)}<sup class="fn" aria-hidden="true">{r.mark.sym}</sup></span>{:else}{r.ahValue == null ? (tokenView.on ? "unknown" : "no price") : formatGold(r.ahValue)}{/if}</td>
           <td class="right num" class:good={(r.savings ?? 0) > 0} class:bad={(r.savings ?? 0) < 0}>
             {#if r.savings == null || r.savingsPct == null}—{:else}{formatSignedPct(r.savingsPct)} <span class="delta">({r.savings >= 0 ? "+" : "−"}{formatGold(Math.abs(r.savings))} g)</span>{/if}
           </td>

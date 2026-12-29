@@ -6,6 +6,8 @@
   import type { DetailOption } from "$lib/packs/packDetail";
   import ItemIcon from "../ItemIcon.svelte";
   import PriceEdit from "./PriceEdit.svelte";
+  import TokenLine from "./TokenLine.svelte";
+  import { tokenView } from "$lib/packs/tokenView.svelte";
 
   // A pack's material table (moved out of PackCard unchanged so the Bonus Room can show the same
   // table for its products and bonus packs): click-to-edit market prices (PriceEdit, which keeps
@@ -22,13 +24,13 @@
 <div class="tscroll">
 <table>
   <thead>
-    <tr><th class="ic-col" aria-label="icon"></th><th>Material</th><th class="right">Total qty</th><th class="right">Market price</th><th class="right">Gold</th></tr>
+    <tr><th class="ic-col" aria-label="icon"></th><th>Material</th><th class="right">Total qty</th><th class="right">{tokenView.on ? "Value each" : "Market price"}</th><th class="right">Gold</th></tr>
   </thead>
   <tbody>
     {#each lines as line (line.slug)}
       <tr>
         <td class="ic-col"><ItemIcon slug={line.slug} /></td>
-        <td>{displayName(line.slug)}{#if line.isBound}<span class="bound"> (Bound)</span>{/if}{#if tradeUpInfo[line.slug]} <button class="tradeup" class:on={tradeUp.has(line.slug)} title="Value as a {tradeUpInfo[line.slug].ratio}:1 trade-up to the next tier" onclick={() => tradeUp.toggle(line.slug)}>{tradeUpInfo[line.slug].ratio}:1 → <span class:good={tradeUpInfo[line.slug].deltaPct >= 0} class:bad={tradeUpInfo[line.slug].deltaPct < 0}>{formatSignedPct(tradeUpInfo[line.slug].deltaPct)}</span></button>{/if}{#if alts[line.slug]} <button class="alts-btn" onclick={() => (expanded = expanded === line.slug ? null : line.slug)}>{expanded === line.slug ? "hide alts" : "show alts"}</button>{/if}</td>
+        <td>{displayName(line.slug)}{#if line.isBound}<span class="bound"> (Bound)</span>{/if}{#if tradeUpInfo[line.slug] && !tokenView.on} <button class="tradeup" class:on={tradeUp.has(line.slug)} title="Value as a {tradeUpInfo[line.slug].ratio}:1 trade-up to the next tier" onclick={() => tradeUp.toggle(line.slug)}>{tradeUpInfo[line.slug].ratio}:1 → <span class:good={tradeUpInfo[line.slug].deltaPct >= 0} class:bad={tradeUpInfo[line.slug].deltaPct < 0}>{formatSignedPct(tradeUpInfo[line.slug].deltaPct)}</span></button>{/if}{#if alts[line.slug]} <button class="alts-btn" onclick={() => (expanded = expanded === line.slug ? null : line.slug)}>{expanded === line.slug ? "hide alts" : "show alts"}</button>{/if}<TokenLine slug={line.slug} qty={line.qty} /></td>
         <td class="right num">{line.qty.toLocaleString("en-US")}</td>
         <td class="right price"><PriceEdit slug={line.slug} value={line.gold > 0 && line.qty > 0 ? line.gold / line.qty : null} /></td>
         <td class="right num accent">{line.gold > 0 ? formatGold(line.gold) : "—"}</td>
@@ -37,7 +39,7 @@
         {#each alts[line.slug].filter((o) => !o.chosen) as alt (alt.slug)}
           <tr class="alt">
             <td class="ic-col"><ItemIcon slug={alt.slug} /></td>
-            <td class="altname">↳ {displayName(alt.slug)}{#if alt.isBound}<span class="bound"> (Bound)</span>{/if}</td>
+            <td class="altname">↳ {displayName(alt.slug)}{#if alt.isBound}<span class="bound"> (Bound)</span>{/if}<TokenLine slug={alt.slug} qty={alt.totalQty} /></td>
             <td class="right num">{alt.totalQty.toLocaleString("en-US")}</td>
             <td class="right num muted">{alt.perUnit > 0 ? formatGold(alt.perUnit) : "—"}</td>
             <td class="right num">{alt.lineGold > 0 ? formatGold(alt.lineGold) : "—"}</td>

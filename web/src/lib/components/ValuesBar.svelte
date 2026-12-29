@@ -2,6 +2,7 @@
   import { base } from "$app/paths";
   import type { Attachment } from "svelte/attachments";
   import { app } from "$lib/app.svelte";
+  import { hellPick } from "$lib/packs/hellPick.svelte";
   import { valuesForPath, type ValueKey } from "$lib/valuesBar";
   import { valuesBar } from "$lib/valuesBarState.svelte";
   import { f4 } from "$lib/packs/f4.svelte";
@@ -14,6 +15,7 @@
   import { LIFE_ENERGY_POTION } from "$lib/packs/priceMap";
   import { LE_PER_BASIC_POTION, bestToolGoldPerLe, loggingGoldPerLe } from "$lib/packs/lifeEnergy";
   import { pheonGold } from "$lib/packs/ev";
+  import { tokenView } from "$lib/packs/tokenView.svelte";
   import { PHEONS_PER_ABILITY_STONE } from "$lib/packs/data/hellRewards";
   import { BC_COSTS } from "$lib/packs/data/constants";
   import { formatGold } from "$lib/format";
@@ -28,7 +30,7 @@
   // the base path ("/", "/maris", "/pack/<slug>").
   let { path }: { path: string } = $props();
 
-  const use = $derived(valuesForPath(path, { now: app.now }));
+  const use = $derived(valuesForPath(path, { now: app.now, tokens: tokenView.on, hellKey: hellPick.option.slug }));
   const has = (k: ValueKey): boolean => use.keys.includes(k);
   // The open popover (one at a time, valuesBarState.svelte.ts), only for a value this page shows.
   const openKey = $derived.by(() => {

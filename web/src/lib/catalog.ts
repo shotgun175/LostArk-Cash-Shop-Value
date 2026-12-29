@@ -92,15 +92,22 @@ const ONE_TO_ONE: readonly string[] = [
   // The "Your values" bar's F4 exchange chip (2026-10-25): cropped from the user's in-game F4
   // shop button capture.
   "f4-shop",
+  // Hell rewards and Token values (2026-12-28): TJW's hell picker art, upscaled 64 -> 128 px.
+  "special-hone-tap-transferred", "special-hone-tap-circulated", "karma-stone", "ability-stone",
+  "exchange-token",
 ];
 
 const ICON_FILES: Readonly<Record<string, string>> = {
   ...SHARED,
   ...Object.fromEntries(ONE_TO_ONE.map((s) => [s, `${s}.png`])),
+  // The shop's brews share the 30-day ones' art.
+  "rest-bonus-recovery-brew": "rest-bonus-recovery-brew-30d.png",
+  "aura-of-resonance-recovery-brew": "aura-of-resonance-recov-brew-30d.png",
 };
 
 // Names that don't title-case cleanly from the slug.
 const NAME_OVERRIDES: Record<string, string> = {
+  "aura-of-resonance-recovery-brew": "Aura of Resonance Recovery Brew",
   "moon-s-breath": "Moon's Breath",
   "lv-3-blazing-gem": "Lv. 3 Blazing Gem",
   "lv-3-doomfire-gem": "Lv. 3 Doomfire Gem",

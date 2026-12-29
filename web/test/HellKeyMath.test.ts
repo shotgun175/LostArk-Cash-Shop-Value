@@ -1,13 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render } from "svelte/server";
 import HellKeyMath from "../src/lib/components/packs/HellKeyMath.svelte";
-import HellFloorChests from "../src/lib/components/packs/HellFloorChests.svelte";
 import { app } from "../src/lib/app.svelte";
 import { hellSettings } from "../src/lib/packs/hellSettings.svelte";
 import { overrides } from "../src/lib/packs/overrides.svelte";
 import { f4 } from "../src/lib/packs/f4.svelte";
-import { hellKeyBreakdown, type FloorBreakdown } from "../src/lib/packs/ev";
-import { buildPriceMap } from "../src/lib/packs/priceMap";
 import fixture from "./fixtures/tjw-nae-prices.json";
 
 // The singletons persist across cases within this file, so every case starts from the same
@@ -178,38 +175,11 @@ describe("HellKeyMath sub-1730 Astrogem chests source", () => {
   });
 });
 
-describe("HellFloorChests zero-gold offers", () => {
-  const floorOf = (range: string): FloorBreakdown =>
-    hellKeyBreakdown("hell-key-of-destiny-vi", buildPriceMap(fixture.prices as Record<string, number>))!.floors.find(
-      (f) => f.range === range,
-    )!;
-  const bodyRows = (body: string): string[] =>
-    (body.slice(body.indexOf("<tbody")).match(/<tr[\s\S]*?<\/tr>/g) ?? []);
-
-  it("lists a 0-gold chest dimmed, with its note and no crown; the best row keeps the crown", () => {
-    const { body } = render(HellFloorChests, { props: { floor: floorOf("50 - 59"), wealth: false } });
-    const rows = bodyRows(body);
-    const stones = rows.find((r) => r.includes("Ability stones"))!;
-    expect(stones).toMatch(/<tr class="[^"]*\bzero\b/);
-    expect(stones).not.toMatch(/<tr class="[^"]*\bbest\b/);
-    expect(stones).not.toContain("👑");
-    expect(stones).toContain("Pheons excluded");
-    expect(rows[0]).toContain("👑");
-    expect(rows[0]).toMatch(/<tr class="[^"]*\bbest\b/);
-    expect(rows[0]).not.toMatch(/<tr class="[^"]*\bzero\b/);
-  });
-
-  it("never crowns a floor whose every offer is worth 0", () => {
-    const f = floorOf("50 - 59");
-    const allZero: FloorBreakdown = { ...f, candidates: f.candidates.map((c) => ({ ...c, gold: 0 })) };
-    const { body } = render(HellFloorChests, { props: { floor: allZero, wealth: false } });
-    expect(body).not.toContain("👑");
-    expect(body).not.toMatch(/<tr class="[^"]*\bbest\b/);
-  });
-
-  it("says so when a floor has no chests", () => {
-    const empty: FloorBreakdown = { ...floorOf("50 - 59"), candidates: [] };
-    expect(render(HellFloorChests, { props: { floor: empty, wealth: false } }).body).toContain("No chests on this floor.");
+describe("HellKeyMath and Hell rewards are separate pages", () => {
+  it("links every floor to Hell rewards and has no Wealth control or chest list", () => {
+    const { body } = render(HellKeyMath);
+    expect(body.match(/<a href="\/hell-rewards" aria-label="Floor /g)).toHaveLength(4 * 11);
+    expect(body).not.toContain("Wealth");
   });
 });
 
