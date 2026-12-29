@@ -14,9 +14,9 @@ const GEMS = ["lv-1-gem", "lv-2-gem", "lv-3-gem", "lv-8-gem"];
 const OLD_GEMS = { "lv-1-gem": 171, "lv-2-gem": 514, "lv-3-gem": 1850, "lv-8-gem": 375000 };
 
 describe("gemPriceAt and the regional defaults", () => {
-  it("ships a Lv. 8 default of NA 260,000 and EU 340,000", async () => {
+  it("ships a Lv. 8 default of NA 260,000 and EU 280,000", async () => {
     vi.resetModules(); // past the fixed prices test/setup.ts gives every other test
-    expect((await import("../src/lib/packs/gems")).GEM_LV8_DEFAULT).toEqual({ nae: 260000, euc: 340000 });
+    expect((await import("../src/lib/packs/gems")).GEM_LV8_DEFAULT).toEqual({ nae: 260000, euc: 280000 });
   });
 
   it("lists the four T4 gem slugs with their levels", () => {
