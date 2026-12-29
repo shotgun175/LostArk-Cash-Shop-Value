@@ -12,6 +12,7 @@
   import ItemIcon from "../ItemIcon.svelte";
   import TokenLine from "./TokenLine.svelte";
   import { tokenView } from "$lib/packs/tokenView.svelte";
+  import PhoneFold from "../PhoneFold.svelte";
 
   // The layered map (like every pack-valuing view), so user settings apply and the untradable
   // Basic Life Energy Potion gets its logging default (or the user's value from Your values).
@@ -53,10 +54,10 @@
 <div class="maris">
   <h2>Mari's Shop</h2>
   <p class="note">
-    Wares cost blue crystals (BC), which you buy with gold at the F4 exchange rate (set in Your
+    <PhoneFold label="How this is worked out">Wares cost blue crystals (BC), which you buy with gold at the F4 exchange rate (set in Your
     values), so the gold cost is <b>BC × (F4 gold ÷ {BC_PER_BUNDLE})</b>. "{tokenView.on ? "Savings" : "Savings vs AH"}" compares that
     {#if tokenView.on}to what the same items could be worth after Part 2.{:else}to buying the same items outright on the Auction House at current prices (your Packs-page price
-    edits apply here too).{/if}
+    edits apply here too).{/if}</PhoneFold>
   </p>
 
   <div class="tscroll">

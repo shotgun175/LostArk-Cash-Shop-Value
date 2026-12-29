@@ -17,6 +17,7 @@
   import { tokenView } from "$lib/packs/tokenView.svelte";
   import { tokenFate } from "$lib/packs/tokenValues";
   import { base } from "$app/paths";
+  import PhoneFold from "../PhoneFold.svelte";
 
   // The same fully layered map the Packs tab values against (layeredPrices(): baked seeds + live +
   // tap prices + BC items off the F4 input). Nothing on this track is a raw feed slug, so the raw
@@ -45,10 +46,10 @@
 <div class="ju">
   <h2>Jump-Up Boost</h2>
   <p class="note">
-    Mokoko Base Camp <strong>Jump-Up Boost</strong>. Buying <strong>Powerpass Premium</strong> ({rc} RC)
+    <PhoneFold label="What this covers">Mokoko Base Camp <strong>Jump-Up Boost</strong>. Buying <strong>Powerpass Premium</strong> ({rc} RC)
     unlocks the locked right-hand chest at each of the {levels} Main Mission milestones (Reach Equipped
     Item Lv. 1,700 to 1,720). Only those paid chests are valued here; the free left-hand chests and the
-    Sub Mission point shop are not included.
+    Sub Mission point shop are not included.</PhoneFold>
   </p>
 
   <div class="summary">

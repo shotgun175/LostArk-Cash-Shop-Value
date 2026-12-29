@@ -23,14 +23,15 @@
   // Mari's Shop and the Bonus Room); our own Prices tab stays at the far right. The Bonus Room tab
   // shows only while a room is running: it reads the ticking app.now, so it disappears at the
   // room's end with no release (data/bonusRoom.ts; BONUS_ROOM = null hides it entirely).
-  const tabs = $derived([
+  // `short` is the label on phones, where the tabs are an even grid of four to a row.
+  const tabs: { label: string; short?: string; href: string }[] = $derived([
     { label: "Packs", href: `${base}/` },
     { label: "Mari's Shop", href: `${base}/maris` },
     ...(bonusRoomActive(BONUS_ROOM, app.now) ? [{ label: "Bonus Room", href: `${base}/bonus-room` }] : []),
     { label: "Ark Pass", href: `${base}/ark-pass` },
-    { label: "Jump-Up Boost", href: `${base}/jump-up` },
+    { label: "Jump-Up Boost", short: "Jump-Up", href: `${base}/jump-up` },
     { label: "Hell rewards", href: `${base}/hell-rewards` },
-    { label: "Hell Key math", href: `${base}/hell-key` },
+    { label: "Hell Key math", short: "Hell math", href: `${base}/hell-key` },
     { label: "Prices", href: `${base}/prices` },
   ]);
 
@@ -77,15 +78,15 @@
 
 <div class="wrap">
   <header>
-    <div class="region-tr"><RegionToggle />{#if valued}<ViewToggle />{/if}</div>
+    <div class="region-tr"><div class="rg"><RegionToggle /></div>{#if valued}<div class="vw"><ViewToggle /></div>{/if}</div>
     <h1>Lost Ark Cash Shop Value</h1>
     <p class="sub">Live NA/EU market prices for Lost Ark cash-shop mats.</p>
     <nav>
       {#each tabs as t (t.href)}
-        <a href={t.href} class:active={isActive(t.href)} aria-current={isActive(t.href) ? "page" : undefined}>{t.label}</a>
+        <a href={t.href} class:active={isActive(t.href)} aria-current={isActive(t.href) ? "page" : undefined}>{#if t.short}<span class="long">{t.label}</span><span class="short">{t.short}</span>{:else}{t.label}{/if}</a>
       {/each}
     </nav>
-    <FreshnessBanner />
+    <div class="fr"><FreshnessBanner /></div>
   </header>
 
   <ValuesBar path={barPath} />
@@ -110,5 +111,20 @@
   nav a.active{color:var(--bg); background:linear-gradient(180deg,var(--gold),var(--gold-2)); font-weight:600}
   /* Narrower than this, the two switches would run into the title. */
   @media (max-width:960px){ .region-tr{position:static; flex-flow:row wrap; justify-content:center; margin-bottom:14px} }
+  .short{display:none}
+  /* Phones: title and region on one line, tabs four to a row (the Bonus Room is the eighth), then
+     the price time beside the Gold / Tokens switch. Only the current tab is gold. */
+  @media (max-width:600px){
+    header{display:flex; flex-wrap:wrap; align-items:center; column-gap:4px; padding:10px 0 4px; text-align:left}
+    .region-tr{display:contents}
+    h1,.fr{flex:1 1 0; min-width:0}
+    h1{order:1} .rg{order:2} nav{order:3; flex:0 0 100%} .fr{order:4} .vw{order:5}
+    .fr :global(.fresh){margin:0; text-align:left}
+    h1{font-size:clamp(12px,calc(4.6vw - 2.4px),18px); letter-spacing:.2px; white-space:nowrap}
+    .sub{display:none}
+    nav{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; margin:8px 0}
+    nav a{display:flex; align-items:center; justify-content:center; min-height:38px; padding:0 1px; font-size:12px; line-height:1.15; text-align:center}
+    .long{display:none} .short{display:inline}
+  }
   .hub-footer{ display:flex; justify-content:center; margin-top:40px; padding-top:24px; border-top:1px solid var(--line); }
 </style>

@@ -17,10 +17,11 @@
   <section class="tn" aria-label="About Token values">
     <ItemIcon slug="exchange-token" size={34} />
     <div class="body">
-      <p class="main"><b>1 bound token ≈ <span class="num">{one(units.unit["exchange-token"])}</span> gold saved.</b> Values show what each item could be worth after Part 2.</p>
-      <p class="sub">A rough estimate: Korea's rates, and Korean prices from {day}{old ? " (getting old)" : ""} that still move a lot day to day. NA and EU rates are not announced yet.</p>
+      <p class="main"><b>1 bound token ≈ <span class="num">{one(units.unit["exchange-token"])}</span> gold saved.</b> <span class="long">Values show what each item could be worth after Part 2.</span><span class="short">A rough estimate for after Part 2.</span></p>
+      <p class="sub" class:old>A rough estimate: Korea's rates, and Korean prices from {day}{old ? " (getting old)" : ""} that still move a lot day to day. NA and EU rates are not announced yet.</p>
       <details>
-        <summary>What tokens buy, and how this works</summary>
+        <summary><span class="long">What tokens buy, and how this works</span><span class="short">How this works</span></summary>
+        <p class="sub in">Values show what each item could be worth after Part 2, using Korea's rates and Korean prices from {day} that still move a lot day to day. NA and EU rates are not announced yet.</p>
         <table>
           <thead><tr><th>Token shop trade</th><th class="right">Gold saved per token</th></tr></thead>
           <tbody>
@@ -69,4 +70,11 @@
   tr.best td { font-weight: 600; }
   .tag { margin-left: 8px; padding: 1px 7px; border-radius: 999px; border: 1px solid rgba(244, 197, 96, .5); color: var(--gold); font-size: 11px; font-weight: 500; }
   ul { margin: 0 0 4px; padding-left: 18px; color: var(--muted); font-size: 12.5px; line-height: 1.55; max-width: 780px; }
+  .short, .in { display: none; }
+  /* Phones: one line and the fold; the caveat moves inside it, unless the prices are getting old. */
+  @media (max-width: 600px) {
+    .tn { gap: 10px; margin: 6px 0 8px; padding: 8px 12px; }
+    .long, .sub { display: none; } .short { display: inline; }
+    .sub.old, .sub.in { display: block; }
+  }
 </style>

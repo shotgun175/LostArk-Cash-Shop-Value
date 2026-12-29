@@ -15,6 +15,7 @@
   import TapValuePanel from "./TapValuePanel.svelte";
   import { base } from "$app/paths";
   import { load, save } from "$lib/storage";
+  import PhoneFold from "../PhoneFold.svelte";
 
   // Tier picker: one dropdown, newest first; the choice is remembered across visits.
   const ILVLS = [...new Set(Object.values(HELL_KEY_MAP).map((m) => HELL_TIERS[m.tierLabel].ilvl))].sort((a, b) => b - a);
@@ -102,12 +103,12 @@
 <div class="math">
   <h2>Hell Key math</h2>
   <p class="note">
-    Each floor offers 3 chests (with a 5% chance of a 4th) and you keep the best one. Any chest on
+    <PhoneFold label="How the math works">Each floor offers 3 chests (with a 5% chance of a 4th) and you keep the best one. Any chest on
     the floor can be offered, even one worth no gold, so a worthless chest can take a slot.
     Each card's value is the expected gold per key at {tokenView.on ? "Token values" : "current prices"}: the per-floor best pick plus
     base rewards, weighted by how likely you are to draw that floor, summed across floors.
     {#if !tokenView.on}Prices and trade-ups you set on the <a href="{base}/">Packs</a> page flow through here.{/if} Holding a key
-    already? <a href="{base}/hell-rewards">Hell rewards</a> ranks the chests on the floor you reached.
+    already? <a href="{base}/hell-rewards">Hell rewards</a> ranks the chests on the floor you reached.</PhoneFold>
   </p>
   <p class="vintage">Reward tables: {REWARD_DATA_VINTAGE}{pricesLive ? " · prices live" : ""}</p>
 
