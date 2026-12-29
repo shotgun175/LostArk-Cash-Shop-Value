@@ -76,6 +76,8 @@ describe("HellRewards", () => {
     const stones = row(page(), "Ability stones");
     expect(stones).toMatch(/<tr class="[^"]*\bzero\b/);
     expect(stones).toContain("Pheons excluded");
+    hellPick.toggleWealth("Ability stones"); // ten times the guaranteed rewards is worth something
+    expect(row(page(), "Ability stones")).not.toMatch(/<tr class="[^"]*\bzero\b/);
   });
 
   it("shows what each chest becomes in Token values, unknown ones last", () => {

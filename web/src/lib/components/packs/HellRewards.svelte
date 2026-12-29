@@ -120,7 +120,7 @@
         </thead>
         <tbody>
           {#each rows as r (r.column)}
-            <tr class:best={r.best} class:zero={!r.unknown && r.gold === 0 && !r.best} class:unknown={r.unknown} animate:flip={{ duration: prefersReducedMotion.current ? 0 : 250 }}>
+            <tr class:best={r.best} class:zero={!r.unknown && r.gold === 0 && !r.wealth && !r.best} class:unknown={r.unknown} animate:flip={{ duration: prefersReducedMotion.current ? 0 : 250 }}>
               <td>
                 <span class="chest">
                   <ItemIcon slug={iconFor(r)} size={32} />
