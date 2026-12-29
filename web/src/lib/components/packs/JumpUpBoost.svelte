@@ -15,6 +15,7 @@
   import PriceEdit from "./PriceEdit.svelte";
   import TokenLine from "./TokenLine.svelte";
   import { tokenView } from "$lib/packs/tokenView.svelte";
+  import { tokenFate } from "$lib/packs/tokenValues";
   import { base } from "$app/paths";
 
   // The same fully layered map the Packs tab values against (layeredPrices(): baked seeds + live +
@@ -113,7 +114,7 @@
                 slug={l.slug} value={l.priced ? l.perUnit : null} readOnly={!!l.isCurrency}
                 readOnlyTitle="Gold counts at face value." emptyText={l.slug in BC_COSTS || tokenView.on ? "—" : "set price"}
                 title="Click to enter your own value" editLabel="Edit unit price for" />{/if}</td>
-            <td class="right num accent">{#if l.priced}{formatGold(l.gold)}{:else}<span class="warn">{tokenView.on ? "unknown" : "no price"}</span>{/if}</td>
+            <td class="right num accent">{#if l.priced}{formatGold(l.gold)}{:else}<span class="warn">{tokenView.on && tokenFate(l.slug) === "unknown" ? "unknown" : "no price"}</span>{/if}</td>
           </tr>
         {/each}
       {/each}
@@ -125,9 +126,9 @@
   </div>
 
   <p class="note">
-    Two values from Your values move this tab: the F4 exchange prices the Crystalline Aura Plus and
+    {#if !tokenView.on}Two values from Your values move this tab: the F4 exchange prices the Crystalline Aura Plus and
     sets the vs-F4 baseline, and the Lv. 8 gem price values the gems (a gem's unit price here is that
-    same setting). A price you enter for the aura replaces its exchange-based value. The cumulative
+    same setting). A price you enter for the aura replaces its exchange-based value.{/if} The cumulative
     figure on each level row is what you'd have banked if that is the last milestone you reach.
   </p>
 </div>

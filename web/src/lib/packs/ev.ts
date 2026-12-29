@@ -190,7 +190,8 @@ function chestLabel(
     // since the quality side is valued 0 (see COLUMN_VALUATION).
     if (colVal(column, tier)?.maxPair) return { qty: parts[0], note: "Karma side", parts: [] };
     const [a, b, c] = parts;
-    return { qty: a + b + c, note: `${a} unc | ${b} rare | ${c} epic`, parts: [] };
+    const split = [[a, "Uncommon"], [b, "Rare"], [c, "Epic"]] as const;
+    return { qty: a + b + c, note: split.filter(([n]) => n > 0).map(([n, r]) => `${n} ${r}`).join(", "), parts: [] };
   }
   const qty = Number(cellValue);
   if (column === "Juice") {

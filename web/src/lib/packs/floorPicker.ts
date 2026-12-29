@@ -55,7 +55,7 @@ const CLOSE = 0.95;
  */
 export function pickerRows(floor: FloorBreakdown, wealth: Readonly<Record<string, boolean>> = {}): PickerRow[] {
   const rows = floor.candidates.map((c): PickerRow => {
-    const on = wealth[c.column] === true && floor.base > 0;
+    const on = wealth[c.column] === true && floor.base > 0 && !c.unknown;
     const base = on ? floor.base * WEALTH_BASE_MULT : floor.base;
     return { ...c, wealth: on, base, total: c.unknown ? null : c.gold + base, best: false, close: false };
   });

@@ -128,7 +128,7 @@
                     <span class="name">{r.column}{#if r.best}<span class="tag top">best</span>{:else if r.close}<span class="tag">close</span>{/if}</span>
                     {#if r.note}<span class="sub">{r.note}</span>{/if}
                     <!-- Phones: the middle columns fold into this line, so nothing scrolls sideways. -->
-                    <span class="sub phone num">{r.qty.toLocaleString("en-US")}{#if !r.unknown && r.unit !== null}{" × "}{unit(r)}{/if}{#if hasBase}<span class:up={r.wealth}>{" + "}{gold(r.base)}</span>{/if}</span>
+                    <span class="sub phone num">{#if r.unknown}×{r.qty.toLocaleString("en-US")}{:else}{r.unit === null ? gold(r.gold) : `${r.qty.toLocaleString("en-US")} × ${unit(r)}`}{#if hasBase}<span class:up={r.wealth}>{" + "}{gold(r.base)}</span>{/if}{/if}</span>
                   </span>
                 </span>
               </td>
@@ -138,9 +138,11 @@
               {#if hasBase}
                 <td class="right num wide" class:up={r.wealth}>{gold(r.base)}{#if r.wealth}<span class="x">×10</span>{/if}</td>
                 <td class="mid">
-                  <button type="button" class="wealth" class:on={r.wealth} aria-pressed={r.wealth}
-                    aria-label="Wealth +1 for {r.column}: multiply its guaranteed rewards by 10"
-                    onclick={() => hellPick.toggleWealth(r.column)}>{r.wealth ? "✓ On" : "+ Add"}</button>
+                  {#if !r.unknown}
+                    <button type="button" class="wealth" class:on={r.wealth} aria-pressed={r.wealth}
+                      aria-label="Wealth +1 for {r.column}: multiply its guaranteed rewards by 10"
+                      onclick={() => hellPick.toggleWealth(r.column)}>{r.wealth ? "✓ On" : "+ Add"}</button>
+                  {/if}
                 </td>
               {/if}
               <td class="right num total">{#if r.total === null}<span class="unk">Unknown</span>{:else}{gold(r.total)}{/if}</td>

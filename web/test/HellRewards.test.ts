@@ -68,6 +68,10 @@ describe("HellRewards", () => {
     expect(rows(body).length).toBeGreaterThan(3);
   });
 
+  it("names only the astrogems in the chest", () => {
+    expect(row(page(), "Selectable Astrogems")).toContain(">2 Epic<");
+  });
+
   it("dims a chest worth no gold and says why", () => {
     const stones = row(page(), "Ability stones");
     expect(stones).toMatch(/<tr class="[^"]*\bzero\b/);
@@ -79,6 +83,7 @@ describe("HellRewards", () => {
     const body = page();
     expect(row(body, "Free taps")).toContain("becomes 7,750 tokens");
     expect(rows(body).at(-1)).toContain("Unknown");
+    expect(rows(body).at(-1)).not.toContain("<button");
     expect(rows(body)[0]).not.toContain("Unknown");
     expect(body).toContain("Loose shards are left out");
   });

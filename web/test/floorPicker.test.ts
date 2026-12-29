@@ -66,6 +66,7 @@ describe("pickerRows", () => {
   it("puts unknown chests last and never crowns them", () => {
     const rows = pickerRows(floor(1000, { Karma: "unknown", A: 0, B: 500 }), { Karma: true });
     expect(rows.map((r) => [r.column, r.total])).toEqual([["B", 1500], ["A", 1000], ["Karma", null]]);
+    expect(rows.some((r) => r.wealth)).toBe(false); // nothing to multiply into a total nobody knows
   });
 
   it("crowns nothing when no chest beats the guaranteed rewards", () => {

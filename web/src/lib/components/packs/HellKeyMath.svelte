@@ -104,9 +104,9 @@
   <p class="note">
     Each floor offers 3 chests (with a 5% chance of a 4th) and you keep the best one. Any chest on
     the floor can be offered, even one worth no gold, so a worthless chest can take a slot.
-    Each card's value is the expected gold per key at current prices: the per-floor best pick plus
-    base rewards, weighted by how likely you are to draw that floor, summed across floors. Prices
-    and trade-ups you set on the <a href="{base}/">Packs</a> page flow through here. Holding a key
+    Each card's value is the expected gold per key at {tokenView.on ? "Token values" : "current prices"}: the per-floor best pick plus
+    base rewards, weighted by how likely you are to draw that floor, summed across floors.
+    {#if !tokenView.on}Prices and trade-ups you set on the <a href="{base}/">Packs</a> page flow through here.{/if} Holding a key
     already? <a href="{base}/hell-rewards">Hell rewards</a> ranks the chests on the floor you reached.
   </p>
   <p class="vintage">Reward tables: {REWARD_DATA_VINTAGE}{pricesLive ? " · prices live" : ""}</p>
