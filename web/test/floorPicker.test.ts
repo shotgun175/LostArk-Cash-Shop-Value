@@ -54,8 +54,8 @@ describe("pickerRows", () => {
   });
 
   it("lets Wealth +1 make an otherwise worthless chest the best pick", () => {
-    const rows = pickerRows(floor(5000, { A: 20_000, Cards: 0 }), { Cards: true });
-    expect(rows[0]).toMatchObject({ column: "Cards", total: 50_000, best: true });
+    const rows = pickerRows(floor(5000, { A: 20_000, "Elysian ticket": 0 }), { "Elysian ticket": true });
+    expect(rows[0]).toMatchObject({ column: "Elysian ticket", total: 50_000, best: true });
   });
 
   it("marks chests within 5% of the best as close", () => {
@@ -67,6 +67,12 @@ describe("pickerRows", () => {
     const rows = pickerRows(floor(1000, { Karma: "unknown", A: 0, B: 500 }), { Karma: true });
     expect(rows.map((r) => [r.column, r.total])).toEqual([["B", 1500], ["A", 1000], ["Karma", null]]);
     expect(rows.some((r) => r.wealth)).toBe(false); // nothing to multiply into a total nobody knows
+  });
+
+  it("lists chests that can't be sold after the ranked ones, before the unknown ones", () => {
+    const rows = pickerRows(floor(0, { Karma: "unknown", "Lv. 8 Gems": 0, Juice: 500, Bracelets: 0 }));
+    expect(rows.map((r) => [r.column, r.total])).toEqual([["Juice", 500], ["Bracelets", 0], ["Lv. 8 Gems", null], ["Karma", null]]);
+    expect(rows.map((r) => r.unranked)).toEqual([false, false, true, false]);
   });
 
   it("crowns nothing when no chest beats the guaranteed rewards", () => {

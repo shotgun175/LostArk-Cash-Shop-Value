@@ -16,7 +16,8 @@ shown next to what a best-in-slot logging tool would earn, and you can override 
 **Hell rewards and Hell Key math.** Hell rewards answers "which chest do I take?": pick the key, its
 rarity and the floor you reached, and it ranks every chest that floor can offer by gold, with the
 guaranteed rewards included. If the Wealth +1 altar landed on a chest, press "+ Add" on that chest
-to multiply its guaranteed rewards by 10 and re-rank. Hell Key math answers "what is a key worth
+to multiply its guaranteed rewards by 10 and re-rank. Chests that can't be sold (Lv. 8 gems,
+engravings and cards on Netherworld keys) are listed but not ranked. Hell Key math answers "what is a key worth
 before I open it?": the average over every floor, which is also the value packs use.
 
 **Gold values / Token values.** The switch at the top of every valued tab. Gold values, the default,
@@ -24,7 +25,8 @@ are today's market prices. Token values estimate what the same items could be wo
 Part 2 update, using the conversion rates Korea got and Korea's market prices, scaled by what
 Superior Abidos Fusion Material costs in your region. It is an estimate: NA and EU rates have not
 been announced. Items with no known rate read "unknown" and are left out of totals, and custom
-prices can't be edited in this view (they still apply where an item keeps today's price). The
+prices can't be edited in this view (yours still apply where an item keeps today's price, your
+Superior Abidos price rescales everything, and an item you set to 0 stays at 0). The
 Korean prices come from a small daily file TheJungleWalrus publishes, fetched only once you pick
 Token values; if it can't be read, built-in prices are used and the page shows their date.
 

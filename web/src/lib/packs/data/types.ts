@@ -33,6 +33,9 @@ export interface Chest {
     isBound?: boolean;
   }[];
   defaultPickSlug?: string;
+  // The item itself, when `outputs` are the loot of using it (the brews). It replaces them whenever
+  // the price map prices it, which only Token values do: Korea removed the brews.
+  standsFor?: string;
 }
 
 export interface HellTier {

@@ -4,8 +4,9 @@
 // which cites Korea's patch notes per row; a copy is in docs/part2-impact. Data only: the math is
 // in tokenValues.ts.
 //
-// Rates are the CHARACTER-BOUND ones, because pack contents and key rewards are bound (a tradable
-// leapstone or honing book gives twice the tokens). An item in none of the lists below counts as
+// Rates are the CHARACTER-BOUND ones, the lowest: key rewards are character-bound, and we don't know
+// each pack item's binding (tradable leapstones and honing books, and tradable or roster-bound shard
+// pouches, give twice the tokens). An item in none of the lists below counts as
 // unknown, never at today's price; test/tokenValues.test.ts fails when a pack or shop item is
 // missing from all of them.
 
@@ -53,7 +54,7 @@ export const CONVERT: Readonly<Record<string, Conversion>> = {
   "glaciers-breath": one("great-needle", 1),
   "great-destiny-leapstone": tokens(1),
   "destiny-leapstone": tokens(2, 10),
-  // Every pack line on this slug comes out of a shard pouch: Korea gave 3 / 6 / 9 tokens for the
+  // In Token values every pack line on this slug comes out of a shard pouch: Korea gave 3 / 6 / 9 tokens for the
   // S / M / L pouches (1,000 / 2,000 / 3,000 shards). Loose shards have no published rate, so the
   // hell key shard columns are handled in TOKEN_COLUMNS instead.
   "destiny-shard": tokens(3, 1000),
@@ -91,7 +92,9 @@ export const CONVERT: Readonly<Record<string, Conversion>> = {
 export const REMOVED: ReadonlySet<string> = new Set([
   "elysian-attempt-plus-1",
   "aura-of-resonance-recov-brew-30d",
+  "aura-of-resonance-recovery-brew",
   "rest-bonus-recovery-brew-30d",
+  "rest-bonus-recovery-brew",
   "crystallized-destruction-stone",
   "crystallized-guardian-stone",
   "destruction-stone",
@@ -145,17 +148,17 @@ export const KEPT: ReadonlySet<string> = new Set([
 
 /**
  * Hell key reward columns that are not one priced item, so the engine would otherwise value them
- * by a flat number or the pheon rule. `known: false` = Korea's rate is unknown or buys nothing
- * sellable (shown as Unknown, counted as 0 in a key's average); `known: true` = really worth 0.
+ * by a flat number or the pheon rule. "unknown" = Korea's rate is unknown or buys nothing sellable
+ * (shown as Unknown, counted as 0 in a key's average); "silver" and "removed" are really worth 0.
  */
-export const TOKEN_COLUMNS: Readonly<Record<string, { known: boolean; note: string }>> = {
-  Karma: { known: false, note: "becomes type 2 tokens, which buy nothing you can sell" },
-  "Karma/Quality": { known: false, note: "becomes type 2 tokens, which buy nothing you can sell" },
-  Bracelets: { known: false, note: "two possible results in Korea" },
-  Shards: { known: false, note: "no known rate for loose shards" },
-  "Base shards": { known: false, note: "no known rate for loose shards" },
-  "Ability stones": { known: true, note: "each becomes 10 Silver" },
-  "Elysian ticket": { known: true, note: "removed in Korea" },
+export const TOKEN_COLUMNS: Readonly<Record<string, { fate: "unknown" | "silver" | "removed"; note: string }>> = {
+  Karma: { fate: "unknown", note: "becomes type 2 tokens, which buy nothing you can sell" },
+  "Karma/Quality": { fate: "unknown", note: "becomes type 2 tokens, which buy nothing you can sell" },
+  Bracelets: { fate: "unknown", note: "no clear value in Korea" },
+  Shards: { fate: "unknown", note: "no known rate for loose shards" },
+  "Base shards": { fate: "unknown", note: "no known rate for loose shards" },
+  "Ability stones": { fate: "silver", note: "each becomes 10 Silver" },
+  "Elysian ticket": { fate: "removed", note: "removed in Korea" },
 };
 
 /** The bound-token shop: `tokens` buy `count` of `item`. The best of the three sets a token's value. */

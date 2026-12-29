@@ -41,7 +41,7 @@
   // excluded column (pheons off) stays excluded: no price is in play, overridden or not. The Token
   // values sources stay too: those prices are converted, not entered.
   const tagOverride = (c: ColumnPrice): ColumnPrice => {
-    if (["excluded", "token", "unknown", "removed"].includes(c.source)) return c;
+    if (["excluded", "token", "unknown", "removed", "silver"].includes(c.source)) return c;
     const tapOv = hellSettings.tapOverride[app.region] ?? {};
     const tapOverridden = (["transferred", "circulated"] as const).some(
       (kind) => c.slug === TAP_SLUGS[kind] && Number.isFinite(tapOv[kind]),

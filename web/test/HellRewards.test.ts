@@ -50,11 +50,17 @@ describe("HellRewards", () => {
     hellPick.toggleWealth("Gold");
     hellPick.setRarity("Epic");
     expect(hellPick.wealth).toEqual({ Gold: true });
-    hellPick.floor = "60 - 69";
+    hellPick.setFloor("60 - 69");
+    expect(hellPick.wealth).toEqual({});
+    hellPick.setFloor("50 - 59"); // coming back is a new run: the old altar must not come back with it
     expect(hellPick.wealth).toEqual({});
     hellPick.toggleWealth("Fusions");
-    expect(hellPick.wealth).toEqual({ Fusions: true }); // the old floor's buttons don't come back with it
     hellPick.setKey("hell-key-of-destiny-iv");
+    hellPick.setKey("hell-key-of-destiny-vi");
+    expect(hellPick.wealth).toEqual({});
+    hellPick.toggleWealth("Fusions");
+    hellPick.show("hell-key-of-destiny-vi", "Epic", "80 - 89");
+    hellPick.show("hell-key-of-destiny-vi", "Epic", "50 - 59");
     expect(hellPick.wealth).toEqual({});
   });
 
@@ -70,6 +76,22 @@ describe("HellRewards", () => {
 
   it("names only the astrogems in the chest", () => {
     expect(row(page(), "Selectable Astrogems")).toContain(">2 Epic<");
+  });
+
+  it("lists what can't be sold without a rank, and gems with their worth at the gem price", () => {
+    hellPick.show("netherworld-flame-key-vi", "Rare", "80 - 89");
+    for (const view of ["gold", "token"] as const) {
+      tokenView.set(view);
+      const body = page();
+      expect(row(body, "Lv. 8 Gems")).toContain("can't be sold; 1,600,000 at the Lv. 8 gem price"); // 5 x the NA default
+      for (const c of ["Lv. 8 Gems", "Engravings", "Cards"]) {
+        expect(row(body, c)).toContain("Not ranked");
+        expect(row(body, c)).not.toMatch(/<tr class="[^"]*\b(best|zero)\b/);
+      }
+      expect(body).toContain("they are not ranked by gold");
+    }
+    hellPick.show("hell-key-of-destiny-vi", "Rare", "80 - 89");
+    expect(page()).not.toContain("they are not ranked by gold");
   });
 
   it("dims a chest worth no gold and says why", () => {

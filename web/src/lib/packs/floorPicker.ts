@@ -31,10 +31,18 @@ export function keyOption(slug: string): KeyOption | undefined {
   return KEY_OPTIONS.find((o) => o.slug === slug.replace(/-epic$/, ""));
 }
 
+/**
+ * Chests that hold something useful you can't sell. Key averages count them as 0 gold (DECISIONS
+ * 2026-10-25), but on a page that says which chest to take, a 0 would read as "worthless": they are
+ * listed without a rank instead. Only Netherworld keys have them.
+ */
+export const UNRANKED: ReadonlySet<string> = new Set(["Lv. 8 Gems", "Engravings", "Cards"]);
+
 export interface PickerRow extends ChestCandidate {
+  unranked: boolean; // holds something you can't sell, so it has no total (UNRANKED)
   wealth: boolean; // Wealth +1 is on for this chest
   base: number; // the guaranteed rewards' gold, x10 with Wealth +1
-  total: number | null; // chest + base; null when the chest's value is unknown
+  total: number | null; // chest + base; null when the chest is unranked or its value is unknown
   best: boolean;
   close: boolean; // within 5% of the best pick: near enough that a price move could swap them
 }
@@ -50,16 +58,18 @@ const CLOSE = 0.95;
  *     chest and multiplies only that chest's guaranteed rewards by 10, so it can change the order.
  *
  * Returns:
- *   The ranked rows. Chests of unknown value come last and are never the best pick; neither is a
- *   chest that adds nothing over the guaranteed rewards.
+ *   The ranked rows, then the unranked ones, then those of unknown value. Neither of the last two is
+ *   ever the best pick, nor is a chest that adds nothing over the guaranteed rewards.
  */
 export function pickerRows(floor: FloorBreakdown, wealth: Readonly<Record<string, boolean>> = {}): PickerRow[] {
   const rows = floor.candidates.map((c): PickerRow => {
     const on = wealth[c.column] === true && floor.base > 0 && !c.unknown;
     const base = on ? floor.base * WEALTH_BASE_MULT : floor.base;
-    return { ...c, wealth: on, base, total: c.unknown ? null : c.gold + base, best: false, close: false };
+    const unranked = !c.unknown && UNRANKED.has(c.column);
+    return { ...c, unranked, wealth: on, base, total: c.unknown || unranked ? null : c.gold + base, best: false, close: false };
   });
-  rows.sort((a, b) => (b.total ?? -1) - (a.total ?? -1));
+  const order = (r: PickerRow): number => r.total ?? (r.unranked ? -1 : -2);
+  rows.sort((a, b) => order(b) - order(a));
   const top = rows[0]?.total ?? 0;
   if (top > floor.base) {
     rows[0].best = true;

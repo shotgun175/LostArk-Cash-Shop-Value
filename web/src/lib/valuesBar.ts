@@ -162,8 +162,10 @@ export function pageUse(path: string, data: Datasets): PageUse | null {
       // The track total is compared with the F4 exchange ("vs F4 exchange").
       return { slugs: chestSlugs(JUMP_UP_LEVELS.flatMap((l) => l.rewards.map((r) => r.chest))), vsExchange: true, vsG2G: false };
     case "/hell-key":
-    case "/hell-rewards":
       return { slugs: new Set(Object.keys(HELL_KEY_MAP)), vsExchange: false, vsG2G: false };
+    case "/hell-rewards":
+      // Netherworld floors list a chest of Lv. 8 gems with its worth at the gem price.
+      return { slugs: new Set([...Object.keys(HELL_KEY_MAP), GEM_LV8_SLUG]), vsExchange: false, vsG2G: false };
     default:
       return null;
   }

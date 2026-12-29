@@ -70,12 +70,12 @@
 
 {#if F4_DERIVED_SLUGS.has(slug)}
   <span class="num price-ro" title="Priced from the F4 exchange input (gold / 95). Change the exchange input to change it.">{shown}</span>
-{:else if COMPUTED_PRICE_NOTES.has(slug)}
-  <span class="num price-ro" title={COMPUTED_PRICE_NOTES.get(slug)}>{shown}</span>
 {:else if slug === "gold"}
   <span class="num price-ro" title="Gold counts at face value.">{shown}</span>
 {:else if tokenView.on}
-  <span class="num price-ro" title="An estimate for after Part 2. Switch to Gold values to edit today's price.">{shown}</span>
+  <span class="num price-ro" title="An estimate for after Part 2. Switch to Gold values to see today's price.">{shown}</span>
+{:else if COMPUTED_PRICE_NOTES.has(slug)}
+  <span class="num price-ro" title={COMPUTED_PRICE_NOTES.get(slug)}>{shown}</span>
 {:else if readOnly}
   <span class="num price-ro" title={readOnlyTitle || undefined}>{shown}</span>
 {:else if editing}

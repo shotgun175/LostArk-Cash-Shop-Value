@@ -6,6 +6,8 @@ import { MARIS_WARES } from "../src/lib/packs/data/marisShop";
 import { HELL_KEY_MAP, HELL_TIERS } from "../src/lib/packs/data/hellRewards";
 import { buildPriceMap } from "../src/lib/packs/priceMap";
 import { hellKeyBreakdown } from "../src/lib/packs/ev";
+import { PACKS } from "../src/lib/packs/data/packs";
+import { packValue } from "../src/lib/packs/packValue";
 import { displayName } from "../src/lib/catalog";
 import fixture from "./fixtures/tjw-nae-prices.json";
 
@@ -79,6 +81,10 @@ describe("toTokenPrices", () => {
     expect(today).toEqual(copy);
   });
 
+  it("counts removed items as 0 even where today has no price for them", () => {
+    expect(toTokenPrices({}, units)["rest-bonus-recovery-brew-30d"]).toBe(0);
+  });
+
   it("keeps an item the user set to 0 at 0", () => {
     expect(toTokenPrices({ "lavas-breath": 0 }, units)["lavas-breath"]).toBe(0);
   });
@@ -93,7 +99,7 @@ describe("toTokenPrices", () => {
 describe("the conversion table", () => {
   it("covers every item a pack, track, bonus room or Mari's Shop can list", () => {
     const listed = new Set([
-      ...Object.values(RESOLVER).flatMap((c) => c.outputs.map((o) => o.slug)),
+      ...Object.values(RESOLVER).flatMap((c) => (c.standsFor ? [c.standsFor] : c.outputs.map((o) => o.slug))),
       ...MARIS_WARES.flatMap((w) => (w.slug === null ? [] : [w.slug])),
     ]);
     // Korea's notes give no usable rate for these. A slug that newly shows up here needs a decision:
@@ -123,6 +129,18 @@ describe("the conversion table", () => {
 
 describe("buildPriceMap in Token values", () => {
   const map = buildPriceMap(NAE, { tokens: tokenUnits(NAE["superior-abidos-fusion-material"], KR), includePheons: true, blueCrystalGold: 300 });
+
+  it("counts the brews as removed, not as the loot of the runs they used to give", () => {
+    const pack = PACKS.find((p) => p.slug === "monthly-1200-crystal-pack")!;
+    const line = (m: Record<string, number>, slug: string) => packValue(pack, m).lines.find((l) => l.slug === slug);
+    expect(line(map, "rest-bonus-recovery-brew")).toMatchObject({ qty: 4, gold: 0 });
+    expect(line(map, "aura-of-resonance-recovery-brew")).toMatchObject({ qty: 4, gold: 0 });
+    expect(line(map, "destiny-shard")).toBeUndefined();
+    expect(packValue(pack, map).total).toBeCloseTo(1200 * 300 + 5 * Math.round(map["ebony-cube-4th-unlock"]), -1);
+    const gold = buildPriceMap(NAE, { blueCrystalGold: 300 });
+    expect(line(gold, "rest-bonus-recovery-brew")).toBeUndefined();
+    expect(line(gold, "destiny-shard")!.qty).toBe(4 * 52600); // Gold values still count one extra run each
+  });
 
   it("averages keys over the converted rewards and ignores the pheon setting", () => {
     for (const slug of Object.keys(HELL_KEY_MAP)) {

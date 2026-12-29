@@ -85,8 +85,8 @@ export function toTokenPrices(prices: Readonly<Record<string, number>>, units: T
   const out: Record<string, number> = {};
   for (const [slug, gold] of Object.entries(prices)) {
     if (KEPT.has(slug)) out[slug] = gold;
-    else if (REMOVED.has(slug)) out[slug] = 0;
   }
+  for (const slug of REMOVED) out[slug] = 0;
   for (const [slug, c] of Object.entries(CONVERT)) {
     out[slug] = prices[slug] === 0 ? 0 : (units.unit[c.to] * c.gives) / c.per;
   }

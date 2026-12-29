@@ -35,8 +35,9 @@
   const customPicksForView = $derived(pack.retired ? {} : customSel.map);
   const value = $derived(packValue(pack, prices, picksForView, cashPerRc(app.region), pack.retired, customPicksForView));
   const chests = $derived(packDetail(pack, prices, picksForView, customPicksForView));
-  // Token values: the counted items whose value after Part 2 is unknown.
-  const uncounted = $derived(tokenView.on ? uncountedNote(value.lines.map((l) => l.slug), displayName) : null);
+  // Token values: the counted items whose value after Part 2 is unknown. A retired pack's total is
+  // its frozen gold, which leaves nothing out.
+  const uncounted = $derived(tokenView.on && !pack.retired ? uncountedNote(value.lines.map((l) => l.slug), displayName) : null);
   // Choose-N-of-M packs: the currently counted option chests (drives the checkboxes).
   const countedChests = $derived(pack.customSelection ? chests.filter((c) => c.counted).map((c) => c.chest) : []);
   const sym = $derived(currencySymbol(app.region)); // $ for NA, € for EU — RC priced per region
@@ -164,7 +165,7 @@
         {/if}
       </div>
 
-  {#if uncounted}<p class="uncounted">{uncounted}</p>{/if}
+  {#if uncounted}<p class="part2-note">{uncounted}</p>{/if}
   {#each chests as c (c.chest)}
     <div class="chest" class:uncounted={!c.counted}>
       <div class="chest-head">
@@ -246,7 +247,7 @@
 </section>
 
 <style>
-  .uncounted { color: #f0b341; font-size: 12.5px; margin: 10px 0 0; }
+  .part2-note { color: #f0b341; font-size: 12.5px; margin: 10px 0 0; }
   .detail {
     --bg: #0e1116; --panel: #161b22; --panel-2: #1f242c; --border: #30363d;
     --text: #e6edf3; --muted: #9aa4b2; --accent: #ffd166; --good: #6ed47a; --bad: #ef6f6c;

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import { flip } from "svelte/animate";
   import { prefersReducedMotion } from "svelte/motion";
   import { base } from "$app/paths";
@@ -50,7 +51,21 @@
     Gold: "gold",
   };
   const iconFor = (r: PickerRow): string => COLUMN_ICON[r.column] ?? r.parts[0]?.slug ?? "gold";
-  const unit = (r: PickerRow): string => (r.unknown || r.unit === null ? "—" : formatGold(r.unit));
+  const unit = (r: PickerRow): string => (r.total === null || r.unit === null ? "—" : formatGold(r.unit));
+  // What a chest you can't sell from holds; gems also show their worth at the Your values price.
+  const unrankedNote = (r: PickerRow): string => {
+    const gem = r.column === "Lv. 8 Gems" ? (prices["lv-8-gem"] ?? 0) : 0;
+    return gem > 0 ? `can't be sold; ${gold(r.qty * gem)} at the Lv. 8 gem price` : "can't be sold";
+  };
+  const hasUnranked = $derived(rows.some((r) => r.unranked));
+
+  /** Re-ranking moves the row, which drops focus from its button: hand it back. */
+  async function toggleWealth(e: MouseEvent & { currentTarget: HTMLButtonElement }, column: string): Promise<void> {
+    const btn = e.currentTarget;
+    hellPick.toggleWealth(column);
+    await tick();
+    btn.focus({ preventScroll: e.detail > 0 }); // a keyboard press (detail 0) follows the row; a tap stays put
+  }
 </script>
 
 <div class="hr">
@@ -76,7 +91,7 @@
     </label>
     <label>
       <span>Floor reached</span>
-      <select value={floor.range} onchange={(e) => (hellPick.floor = e.currentTarget.value)}>
+      <select value={floor.range} onchange={(e) => hellPick.setFloor(e.currentTarget.value)}>
         {#each breakdown.floors as f (f.range)}<option value={f.range}>{f.range} ({pct(f.p)})</option>{/each}
       </select>
     </label>
@@ -120,32 +135,32 @@
         </thead>
         <tbody>
           {#each rows as r (r.column)}
-            <tr class:best={r.best} class:zero={!r.unknown && r.gold === 0 && !r.wealth && !r.best} class:unknown={r.unknown} animate:flip={{ duration: prefersReducedMotion.current ? 0 : 250 }}>
+            <tr class:best={r.best} class:zero={r.total !== null && r.gold === 0 && !r.wealth && !r.best} class:unknown={r.unknown} animate:flip={{ duration: prefersReducedMotion.current ? 0 : 250 }}>
               <td>
                 <span class="chest">
                   <ItemIcon slug={iconFor(r)} size={32} />
                   <span class="what">
                     <span class="name">{r.column}{#if r.best}<span class="tag top">best</span>{:else if r.close}<span class="tag">close</span>{/if}</span>
-                    {#if r.note}<span class="sub">{r.note}</span>{/if}
+                    {#if r.unranked}<span class="sub">{unrankedNote(r)}</span>{:else if r.note}<span class="sub">{r.note}</span>{/if}
                     <!-- Phones: the middle columns fold into this line, so nothing scrolls sideways. -->
-                    <span class="sub phone num">{#if r.unknown}×{r.qty.toLocaleString("en-US")}{:else}{r.unit === null ? gold(r.gold) : `${r.qty.toLocaleString("en-US")} × ${unit(r)}`}{#if hasBase}<span class:up={r.wealth}>{" + "}{gold(r.base)}</span>{/if}{/if}</span>
+                    <span class="sub phone num">{#if r.total === null}×{r.qty.toLocaleString("en-US")}{:else}{r.unit === null ? gold(r.gold) : `${r.qty.toLocaleString("en-US")} × ${unit(r)}`}{#if hasBase}<span class:up={r.wealth}>{" + "}{gold(r.base)}</span>{/if}{/if}</span>
                   </span>
                 </span>
               </td>
               <td class="right num wide">{r.qty.toLocaleString("en-US")}</td>
               <td class="right num wide">{unit(r)}</td>
-              <td class="right num wide">{r.unknown ? "—" : gold(r.gold)}</td>
+              <td class="right num wide">{r.total === null ? "—" : gold(r.gold)}</td>
               {#if hasBase}
                 <td class="right num wide" class:up={r.wealth}>{gold(r.base)}{#if r.wealth}<span class="x">×10</span>{/if}</td>
                 <td class="mid">
                   {#if !r.unknown}
                     <button type="button" class="wealth" class:on={r.wealth} aria-pressed={r.wealth}
                       aria-label="Wealth +1 for {r.column}: multiply its guaranteed rewards by 10"
-                      onclick={() => hellPick.toggleWealth(r.column)}>{r.wealth ? "✓ On" : "+ Add"}</button>
+                      onclick={(e) => toggleWealth(e, r.column)}>{r.wealth ? "✓ On" : "+ Add"}</button>
                   {/if}
                 </td>
               {/if}
-              <td class="right num total">{#if r.total === null}<span class="unk">Unknown</span>{:else}{gold(r.total)}{/if}</td>
+              <td class="right num total">{#if r.total === null}<span class="unk">{r.unranked ? "Not ranked" : "Unknown"}</span>{:else}{gold(r.total)}{/if}</td>
             </tr>
           {:else}
             <tr><td colspan="7">No chests on this floor.</td></tr>
@@ -155,8 +170,10 @@
     </section>
     <p class="fine foot">
       You are offered 3 of these chests, sometimes 4. "Close" means within 5% of the best one, so a price move could swap them.
+      The percentage beside a floor is how often a key of that rarity ends there.
       {#if !tokenView.on}Free taps follow the tap price on <a href="{base}/hell-key">Hell Key math</a>.{/if}
     </p>
+    {#if hasUnranked}<p class="fine foot">Gems, engravings and cards here can't be sold, so they are not ranked by gold. If you need them, they can be worth more to you than the top chest.</p>{/if}
   {/if}
 </div>
 

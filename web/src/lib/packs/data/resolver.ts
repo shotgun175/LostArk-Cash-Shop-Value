@@ -322,6 +322,7 @@ export const RESOLVER: Record<string, Chest> = {
     name: "Rest Bonus Recovery Brew",
     type: "multi",
     outputs: [{ slug: "lv-1-gem", qtyPerChest: 12 }],
+    standsFor: "rest-bonus-recovery-brew",
   },
   "Aura of Resonance Recovery Brew": {
     name: "Aura of Resonance Recovery Brew",
@@ -332,6 +333,7 @@ export const RESOLVER: Record<string, Chest> = {
       { slug: "great-destiny-leapstone", qtyPerChest: 20, isBound: true },
       { slug: "destiny-shard", qtyPerChest: 52600, isCurrency: true, isBound: true },
     ],
+    standsFor: "aura-of-resonance-recovery-brew",
   },
   // 2026-09-16 rotation chests. Pheon is bound currency with no market: valued at its BC-store
   // cost (8.5 BC each, BC_COSTS) x gold/BC when the exchange input is set, like the processing

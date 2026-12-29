@@ -254,7 +254,7 @@ export function baseLines(
       slug: c?.slug ?? c?.slug1730 ?? null,
       qty,
       gold: qty * columnPrice(column, prices, tier, opts),
-      unknown: !!opts?.tokens && TOKEN_COLUMNS[column]?.known === false,
+      unknown: !!opts?.tokens && TOKEN_COLUMNS[column]?.fate === "unknown",
     });
   }
   return out;
@@ -298,7 +298,7 @@ export interface ColumnPrice {
   // "override" is never produced here: the Hell Key tab tags user-overridden slugs itself.
   // "exchange" / "excluded": a pheon-valued column with Include pheons on / off.
   // "token" / "unknown" / "removed": Token values only (converted, no known rate, worth nothing).
-  source: "live" | "fallback" | "flat" | "untradable" | "override" | "exchange" | "excluded" | "token" | "unknown" | "removed" | "—";
+  source: "live" | "fallback" | "flat" | "untradable" | "override" | "exchange" | "excluded" | "token" | "unknown" | "removed" | "silver" | "—";
 }
 
 export interface HellKeyBreakdownOpts extends ColumnOpts {
@@ -375,7 +375,7 @@ export function hellKeyBreakdown(
         unit: mixed || label.qty === 0 ? null : v / label.qty,
         note,
         parts: label.parts,
-        unknown: !!opts?.tokens && TOKEN_COLUMNS[column]?.known === false,
+        unknown: !!opts?.tokens && TOKEN_COLUMNS[column]?.fate === "unknown",
       });
     }
     candidates.sort((x, y) => y.gold - x.gold);
@@ -413,7 +413,7 @@ export function hellKeyColumnPrices(
   for (const column of tier.columns) {
     if (SKIP_COLUMNS.has(column)) continue;
     if (opts?.tokens && column in TOKEN_COLUMNS) {
-      out.push({ column, slug: null, perUnit: 0, source: TOKEN_COLUMNS[column].known ? "removed" : "unknown" });
+      out.push({ column, slug: null, perUnit: 0, source: TOKEN_COLUMNS[column].fate });
       continue;
     }
     if (column === "Juice") {
