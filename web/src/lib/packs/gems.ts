@@ -7,7 +7,7 @@
 import type { Region } from "../api";
 
 /** Default Lv. 8 gem price per region (NA the user's price, 2026-12-28; EU TJW's 11/18 scrape). */
-export const GEM_LV8_DEFAULT: Readonly<Record<Region, number>> = { nae: 330000, euc: 340000 };
+export const GEM_LV8_DEFAULT: Readonly<Record<Region, number>> = { nae: 260000, euc: 340000 };
 
 /** The baseline slug: the user's Lv. 8 gem price is stored as this region override. */
 export const GEM_LV8_SLUG = "lv-8-gem";
