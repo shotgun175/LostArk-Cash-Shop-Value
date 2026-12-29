@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { KEY_OPTIONS, keyOption, pickerRows } from "../src/lib/packs/floorPicker";
+import { KEY_OPTIONS, floorLink, keyOption, pickerRows, readFloorLink } from "../src/lib/packs/floorPicker";
 import { hellKeyBreakdown, type FloorBreakdown } from "../src/lib/packs/ev";
 import { buildPriceMap } from "../src/lib/packs/priceMap";
 import fixture from "./fixtures/tjw-nae-prices.json";
@@ -27,6 +27,28 @@ describe("KEY_OPTIONS", () => {
   it("maps an epic key to the option sharing its table", () => {
     expect(keyOption("hell-key-of-destiny-vi-epic")?.slug).toBe("hell-key-of-destiny-vi");
     expect(keyOption("nope")).toBeUndefined();
+  });
+});
+
+describe("floor links", () => {
+  it("round-trips every floor of every key and rarity", () => {
+    for (const { slug, rarities } of KEY_OPTIONS)
+      for (const rarity of rarities)
+        for (const { range } of hellKeyBreakdown(slug, {}, { rarity })!.floors) {
+          const link = floorLink({ slug, rarity, floor: range });
+          expect(link).toMatch(/^\/hell-rewards\?key=[a-z-]+&rarity=[A-Za-z]+&floor=[\d-]+$/);
+          expect(readFloorLink(new URLSearchParams(link.split("?")[1]))).toEqual({ slug, rarity, floor: range });
+        }
+  });
+
+  it("opens an epic key's floor on its sibling, whose table it shares", () => {
+    const link = floorLink({ slug: "hell-key-of-destiny-vi-epic", rarity: "Epic", floor: "80 - 89" });
+    expect(readFloorLink(new URLSearchParams(link.split("?")[1]))).toEqual({ slug: "hell-key-of-destiny-vi", rarity: "Epic", floor: "80 - 89" });
+  });
+
+  it("ignores a query that does not name a real key, rarity and floor", () => {
+    for (const q of ["", "key=nope&rarity=Rare&floor=50-59", "key=hell-key-of-destiny-vi&rarity=x&floor=50-59", "key=hell-key-of-destiny-vi&rarity=Rare&floor=999", "key=hell-key-of-destiny-vi&rarity=Rare", "key=__proto__&rarity=Rare&floor=50-59"])
+      expect(readFloorLink(new URLSearchParams(q)), q).toBeNull();
   });
 });
 

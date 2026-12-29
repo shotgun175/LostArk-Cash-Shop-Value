@@ -4,7 +4,7 @@
   import { hellKeyBreakdown, hellKeyColumnPrices, type HellKeyBreakdown, type ColumnPrice } from "$lib/packs/ev";
   import { effectivePrices, layeredPrices } from "$lib/packs/prices.svelte";
   import { TAP_SLUGS } from "$lib/packs/tapPrices";
-  import { hellPick } from "$lib/packs/hellPick.svelte";
+  import { floorLink } from "$lib/packs/floorPicker";
   import { tokenView } from "$lib/packs/tokenView.svelte";
   import { hellSettings, RARITY_OPTIONS, REWARD_DATA_VINTAGE } from "$lib/packs/hellSettings.svelte";
   import { overrides } from "$lib/packs/overrides.svelte";
@@ -163,7 +163,7 @@
             <tbody>
               {#each k.b.floors as f (f.range)}
                 <tr class:zero={f.p === 0}>
-                  <td><a href="{base}/hell-rewards" aria-label="Floor {f.range} chests" onclick={() => hellPick.show(k.b.slug, k.b.effectiveRarity, f.range)}>{f.range}</a></td>
+                  <td><a href="{base}{floorLink({ slug: k.b.slug, rarity: k.b.effectiveRarity, floor: f.range })}" aria-label="Floor {f.range} chests">{f.range}</a></td>
                   <!-- The bar under P(floor) makes the weighting readable at a glance: how much
                        of the key's EV this floor can possibly carry. -->
                   <td class="right num pcell" style="--w: {(f.p / k.b.sump) * 100}%">{pct(f.p / k.b.sump)}</td>

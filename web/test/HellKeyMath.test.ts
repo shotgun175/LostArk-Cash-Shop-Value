@@ -178,7 +178,7 @@ describe("HellKeyMath sub-1730 Astrogem chests source", () => {
 describe("HellKeyMath and Hell rewards are separate pages", () => {
   it("links every floor to Hell rewards and has no Wealth control or chest list", () => {
     const { body } = render(HellKeyMath);
-    expect(body.match(/<a href="\/hell-rewards" aria-label="Floor /g)).toHaveLength(4 * 11);
+    expect(body.match(/<a href="\/hell-rewards\?key=[^"]+" aria-label="Floor /g)).toHaveLength(4 * 11);
     expect(body).not.toContain("Wealth");
   });
 });

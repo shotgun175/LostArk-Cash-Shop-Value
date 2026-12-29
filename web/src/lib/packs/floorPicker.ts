@@ -31,6 +31,30 @@ export function keyOption(slug: string): KeyOption | undefined {
   return KEY_OPTIONS.find((o) => o.slug === slug.replace(/-epic$/, ""));
 }
 
+/** One floor of one key, as the Hell rewards page is asked to open it. */
+export interface FloorPick {
+  slug: string;
+  rarity: string;
+  floor: string; // the range as the odds tables write it, e.g. "80 - 89"
+}
+
+const compact = (range: string): string => range.replace(/ /g, "");
+
+/** The address of one floor on Hell rewards, without the base path, so a link works in a new tab. */
+export function floorLink({ slug, rarity, floor }: FloorPick): string {
+  return `/hell-rewards?${new URLSearchParams({ key: slug, rarity, floor: compact(floor) })}`;
+}
+
+/** Reads a floorLink's query, or null unless it names a real key, rarity and floor of that key. */
+export function readFloorLink(query: URLSearchParams): FloorPick | null {
+  const option = keyOption(query.get("key") ?? "");
+  const rarity = query.get("rarity") ?? "";
+  if (!option?.rarities.includes(rarity)) return null;
+  const odds = PROBABILITIES[HELL_KEY_MAP[option.slug].probKey as keyof typeof PROBABILITIES];
+  const floor = odds.find((o) => compact(String(o.range)) === query.get("floor"))?.range;
+  return floor === undefined ? null : { slug: option.slug, rarity, floor: String(floor) };
+}
+
 /**
  * Chests that hold something useful you can't sell. Key averages count them as 0 gold (DECISIONS
  * 2026-10-25), but on a page that says which chest to take, a 0 would read as "worthless": they are

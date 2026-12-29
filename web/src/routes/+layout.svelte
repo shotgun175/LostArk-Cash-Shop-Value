@@ -87,6 +87,9 @@
       {/each}
     </nav>
     <div class="fr"><FreshnessBanner /></div>
+    <!-- The same switch again where phones show it, below the tabs: CSS shows one of the two, so tab
+         and screen reader order match the screen at every width. -->
+    {#if valued}<div class="vw low"><ViewToggle /></div>{/if}
   </header>
 
   <ValuesBar path={barPath} />
@@ -111,14 +114,14 @@
   nav a.active{color:var(--bg); background:linear-gradient(180deg,var(--gold),var(--gold-2)); font-weight:600}
   /* Narrower than this, the two switches would run into the title. */
   @media (max-width:960px){ .region-tr{position:static; flex-flow:row wrap; justify-content:center; margin-bottom:14px} }
-  .short{display:none}
+  .short,.low{display:none}
   /* Phones: title and region on one line, tabs four to a row (the Bonus Room is the eighth), then
      the price time beside the Gold / Tokens switch. Only the current tab is gold. */
   @media (max-width:600px){
     header{display:flex; flex-wrap:wrap; align-items:center; column-gap:4px; padding:10px 0 4px; text-align:left}
-    .region-tr{display:contents}
+    .region-tr{display:contents} .vw{display:none} .vw.low{display:block}
     h1,.fr{flex:1 1 0; min-width:0}
-    h1{order:1} .rg{order:2} nav{order:3; flex:0 0 100%} .fr{order:4} .vw{order:5}
+    h1{order:1} .rg{order:2} nav{order:3; flex:0 0 100%} .fr{order:4} .low{order:5}
     .fr :global(.fresh){margin:0; text-align:left}
     h1{font-size:clamp(12px,calc(4.6vw - 2.4px),18px); letter-spacing:.2px; white-space:nowrap}
     .sub{display:none}
