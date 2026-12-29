@@ -35,6 +35,7 @@ describe("every route renders with site storage blocked", () => {
   it.each([
     ["Home", () => import("../src/routes/+page.svelte")],
     ["Ark Pass", () => import("../src/routes/ark-pass/+page.svelte")],
+    ["Hell rewards", () => import("../src/routes/hell-rewards/+page.svelte")],
     ["Hell Key", () => import("../src/routes/hell-key/+page.svelte")],
     ["Jump-Up", () => import("../src/routes/jump-up/+page.svelte")],
     ["Mari's Shop", () => import("../src/routes/maris/+page.svelte")],

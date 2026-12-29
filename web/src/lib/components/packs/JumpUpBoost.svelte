@@ -13,6 +13,8 @@
   import { displayName } from "$lib/catalog";
   import ItemIcon from "../ItemIcon.svelte";
   import PriceEdit from "./PriceEdit.svelte";
+  import TokenLine from "./TokenLine.svelte";
+  import { tokenView } from "$lib/packs/tokenView.svelte";
   import { base } from "$app/paths";
 
   // The same fully layered map the Packs tab values against (layeredPrices(): baked seeds + live +
@@ -61,6 +63,7 @@
     </div>
   </div>
 
+  {#if !tokenView.on}
   <p class="note">
     Bound Lv. 8 Brilliant Gems are valued at the region's Lv. 8 gem price. Fixed Epic Astrogem
     Selection Chests default to 75,000 gold each. Crystalline Aura Plus is valued at its store cost (510 BC
@@ -73,6 +76,7 @@
     go back to the default. Your prices are saved per region and used on every tab that shows the
     same item.{#if customSlugs.length > 0}{" "}<span class="custom"><span><b class="num">{customSlugs.length}</b> custom price{customSlugs.length === 1 ? "" : "s"}</span> <button class="reset" title="Clear the prices entered for this tab's rewards" onclick={resetPrices}>reset</button></span>{/if}
   </p>
+  {/if}
 
   <div class="tscroll">
   <table>
@@ -98,6 +102,7 @@
                 <!-- {" "}: Svelte drops a tag's leading space, which glued "(Bound)" to the name and
                      made "Bracelet(Bound)" one word too wide for a phone. -->
                 <span class="rname">{displayName(l.slug)}</span>{#if l.isBound}<span class="bound">{" "}(Bound)</span>{/if}
+                <TokenLine slug={l.slug} qty={l.qty} />
                 {#if l.chest.replace(/ \(Bound\)$/, "") !== displayName(l.slug)}<span class="chestnote">{l.chestQty}× {l.chest}</span>{/if}
               {/if}
             </td>
@@ -106,9 +111,9 @@
                  keeps the plain dash rather than inviting a price that would pin it. -->
             <td class="right price">{#if l.unresolved}<span class="num muted">—</span>{:else}<PriceEdit
                 slug={l.slug} value={l.priced ? l.perUnit : null} readOnly={!!l.isCurrency}
-                readOnlyTitle="Gold counts at face value." emptyText={l.slug in BC_COSTS ? "—" : "set price"}
+                readOnlyTitle="Gold counts at face value." emptyText={l.slug in BC_COSTS || tokenView.on ? "—" : "set price"}
                 title="Click to enter your own value" editLabel="Edit unit price for" />{/if}</td>
-            <td class="right num accent">{#if l.priced}{formatGold(l.gold)}{:else}<span class="warn">no price</span>{/if}</td>
+            <td class="right num accent">{#if l.priced}{formatGold(l.gold)}{:else}<span class="warn">{tokenView.on ? "unknown" : "no price"}</span>{/if}</td>
           </tr>
         {/each}
       {/each}

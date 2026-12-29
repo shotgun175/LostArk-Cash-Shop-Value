@@ -5,6 +5,7 @@ import { TRADE_UP } from "./data/constants";
 import { f4 } from "./f4.svelte";
 import { hellSettings } from "./hellSettings.svelte";
 import { buildPriceMap } from "./priceMap";
+import { tokenView } from "./tokenView.svelte";
 
 const BY_FROM: Record<string, { fromSlug: string; toSlug: string; ratio: number }> =
   Object.fromEntries(TRADE_UP.map((t) => [t.fromSlug, t]));
@@ -23,7 +24,8 @@ export function effectivePrices(): Record<string, number> {
 // The fully layered map every pack-valuing view reads (Packs, the drill-down, Ark Pass, Jump-Up,
 // the Hell Key tab, the Bonus Room, Mari's Shop): effectivePrices() plus baked seeds, tap prices
 // with the Hell Key tab's per-region override, the F4-priced blue crystal and BC items, and
-// key/cube EVs that honor the global Include pheons setting (the Your values bar). Reactive like
+// key/cube EVs that honor the global Include pheons setting (the Your values bar). While Token
+// values are on (tokenView.svelte.ts), the map holds the Part 2 estimates instead. Reactive like
 // effectivePrices().
 export function layeredPrices(): Record<string, number> {
   return buildPriceMap(effectivePrices(), {
@@ -31,5 +33,6 @@ export function layeredPrices(): Record<string, number> {
     tapOverrides: hellSettings.tapOverride[app.region],
     includePheons: hellSettings.includePheons,
     region: app.region,
+    tokens: tokenView.units,
   });
 }

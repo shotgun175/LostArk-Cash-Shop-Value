@@ -92,6 +92,9 @@ const ONE_TO_ONE: readonly string[] = [
   // The "Your values" bar's F4 exchange chip (2026-10-25): cropped from the user's in-game F4
   // shop button capture.
   "f4-shop",
+  // Hell rewards and Token values (2026-12-28): TJW's hell picker art, upscaled 64 -> 128 px.
+  "special-hone-tap-transferred", "special-hone-tap-circulated", "karma-stone", "ability-stone",
+  "exchange-token",
 ];
 
 const ICON_FILES: Readonly<Record<string, string>> = {

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { render } from "svelte/server";
 import Home from "../src/routes/+page.svelte";
 import ArkPassPage from "../src/routes/ark-pass/+page.svelte";
+import HellRewardsPage from "../src/routes/hell-rewards/+page.svelte";
 import HellKeyPage from "../src/routes/hell-key/+page.svelte";
 import JumpUpPage from "../src/routes/jump-up/+page.svelte";
 import MarisPage from "../src/routes/maris/+page.svelte";
@@ -31,6 +32,7 @@ describe("tab routes render", () => {
   it.each([
     ["Home", Home],
     ["Ark Pass", ArkPassPage],
+    ["Hell rewards", HellRewardsPage],
     ["Hell Key", HellKeyPage],
     ["Jump-Up", JumpUpPage],
     ["Mari's Shop", MarisPage],

@@ -29,6 +29,7 @@ describe("layout nav", () => {
       "Bonus Room",
       "Ark Pass",
       "Jump-Up Boost",
+      "Hell rewards",
       "Hell Key math",
       "Prices",
     ]);
@@ -36,7 +37,7 @@ describe("layout nav", () => {
 
   it("hides the Bonus Room tab once the room has ended", () => {
     app.now = Date.parse("2026-11-19T00:00:00Z");
-    expect(navLabels()).toEqual(["Packs", "Mari's Shop", "Ark Pass", "Jump-Up Boost", "Hell Key math", "Prices"]);
+    expect(navLabels()).toEqual(["Packs", "Mari's Shop", "Ark Pass", "Jump-Up Boost", "Hell rewards", "Hell Key math", "Prices"]);
   });
 
   it("renders the Your values bar between the header and the page", () => {

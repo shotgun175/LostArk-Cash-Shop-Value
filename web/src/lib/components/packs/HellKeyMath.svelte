@@ -4,13 +4,14 @@
   import { hellKeyBreakdown, hellKeyColumnPrices, type HellKeyBreakdown, type ColumnPrice } from "$lib/packs/ev";
   import { effectivePrices, layeredPrices } from "$lib/packs/prices.svelte";
   import { TAP_SLUGS } from "$lib/packs/tapPrices";
+  import { hellPick } from "$lib/packs/hellPick.svelte";
+  import { tokenView } from "$lib/packs/tokenView.svelte";
   import { hellSettings, RARITY_OPTIONS, REWARD_DATA_VINTAGE } from "$lib/packs/hellSettings.svelte";
   import { overrides } from "$lib/packs/overrides.svelte";
   import { app } from "$lib/app.svelte";
   import { formatGold, freshness } from "$lib/format";
   import { displayName } from "$lib/catalog";
   import ItemIcon from "../ItemIcon.svelte";
-  import HellFloorChests from "./HellFloorChests.svelte";
   import TapValuePanel from "./TapValuePanel.svelte";
   import { base } from "$app/paths";
   import { load, save } from "$lib/storage";
@@ -32,13 +33,15 @@
   // "Actual" passes no rarity, so the default view is byte-identical to the key's own rarity.
   const keyOpts = $derived({
     includePheons: hellSettings.includePheons,
+    tokens: tokenView.on,
     ...(hellSettings.rarity === "Actual" ? {} : { rarity: hellSettings.rarity }),
   });
   // hellKeyColumnPrices only sees the merged map, so a user's own number would read as "live".
   // Re-tag a column priced by this region's tap override or a Packs-page price override. An
-  // excluded column (pheons off) stays excluded: no price is in play, overridden or not.
+  // excluded column (pheons off) stays excluded: no price is in play, overridden or not. The Token
+  // values sources stay too: those prices are converted, not entered.
   const tagOverride = (c: ColumnPrice): ColumnPrice => {
-    if (c.source === "excluded") return c;
+    if (["excluded", "token", "unknown", "removed"].includes(c.source)) return c;
     const tapOv = hellSettings.tapOverride[app.region] ?? {};
     const tapOverridden = (["transferred", "circulated"] as const).some(
       (kind) => c.slug === TAP_SLUGS[kind] && Number.isFinite(tapOv[kind]),
@@ -60,7 +63,7 @@
       .filter((slug) => hellSettings.rarity === "Actual" || !slug.endsWith("-epic"))
       .map((slug) => ({
         b: hellKeyBreakdown(slug, prices, keyOpts),
-        cols: hellKeyColumnPrices(slug, prices, { includePheons: hellSettings.includePheons }).map(tagOverride),
+        cols: hellKeyColumnPrices(slug, prices, keyOpts).map(tagOverride),
       }))
       .filter((k): k is { b: HellKeyBreakdown; cols: ColumnPrice[] } => k.b !== null)
       // Same rule for cards the picked rarity cannot apply to at all: a clamped Netherworld
@@ -87,12 +90,6 @@
 
   const pct = (p: number) => `${(p * 100).toFixed(1)}%`;
 
-  // One open floor per card: key slug -> the expanded floor range (or null).
-  let openFloor = $state<Record<string, string | null>>({});
-  const toggleFloor = (slug: string, range: string): void => {
-    openFloor = { ...openFloor, [slug]: openFloor[slug] === range ? null : range };
-  };
-
   // The two special-hone tap pseudo-slugs are computed, not market items, so the raw slug
   // reads as a mystery in the prices table; everything else shows its real slug.
   const SLUG_LABEL: Record<string, string> = {
@@ -109,7 +106,8 @@
     the floor can be offered, even one worth no gold, so a worthless chest can take a slot.
     Each card's value is the expected gold per key at current prices: the per-floor best pick plus
     base rewards, weighted by how likely you are to draw that floor, summed across floors. Prices
-    and trade-ups you set on the <a href="{base}/">Packs</a> page flow through here.
+    and trade-ups you set on the <a href="{base}/">Packs</a> page flow through here. Holding a key
+    already? <a href="{base}/hell-rewards">Hell rewards</a> ranks the chests on the floor you reached.
   </p>
   <p class="vintage">Reward tables: {REWARD_DATA_VINTAGE}{pricesLive ? " · prices live" : ""}</p>
 
@@ -134,7 +132,11 @@
 
   </div>
 
-  <TapValuePanel {ilvl} />
+  {#if tokenView.on}
+    <p class="hint">Rewards of unknown value (Karma, bracelets, loose shards) count as 0 in these averages, so a key could be worth more.</p>
+  {:else}
+    <TapValuePanel {ilvl} />
+  {/if}
 
   {#each keys as k (k.b.slug)}
     {@const whatIf = rarityTag(k.b)}
@@ -151,47 +153,16 @@
       </div>
       <details>
         <summary>Draw per floor breakdown</summary>
-        <!-- The Wealth toggle lives here, next to the only thing it changes (the base line in
-             the per-floor chest list); at the top of the tab it read as doing nothing (user
-             2026-08-03). One shared, persisted state: ticking it in any card flips all cards. -->
-        <div class="beltline">
-          <p class="hint">Pick a floor to see every chest on it, ranked.</p>
-          <label class="tierpick check">
-            <input
-              type="checkbox"
-              checked={hellSettings.wealth}
-              onchange={(e) => hellSettings.setWealth(e.currentTarget.checked)}
-            />
-            Wealth +1 active
-          </label>
-        </div>
+        <p class="hint">Pick a floor to compare its chests on the Hell rewards page.</p>
         <div class="tscroll">
           <table>
             <thead>
-              <tr><th class="chev"><span class="sr">Expand</span></th><th>Floor</th><th class="right">P(floor)</th><th class="right">Best pick</th><th class="right">Base</th><th class="right">Floor total</th><th class="right">Contribution</th></tr>
+              <tr><th>Floor</th><th class="right">P(floor)</th><th class="right">Best pick</th><th class="right">Base</th><th class="right">Floor total</th><th class="right">Contribution</th></tr>
             </thead>
             <tbody>
               {#each k.b.floors as f (f.range)}
-                {@const open = openFloor[k.b.slug] === f.range}
-                {@const panelId = `hf-${k.b.slug}-${f.range.replace(/\W+/g, "-")}`}
-                <!-- The row keeps its table semantics (its cells stay real cells for screen-reader
-                     table navigation); the chevron button is the keyboard-reachable control, so the
-                     row-level click is a mouse convenience only. -->
-                <tr class="floorrow" class:zero={f.p === 0} class:open onclick={() => toggleFloor(k.b.slug, f.range)}>
-                  <td class="chev">
-                    <button
-                      type="button"
-                      class="chevbtn"
-                      aria-expanded={open}
-                      aria-controls={panelId}
-                      aria-label="Floor {f.range} chests"
-                      onclick={(e) => {
-                        e.stopPropagation();
-                        toggleFloor(k.b.slug, f.range);
-                      }}
-                    >{open ? "▾" : "▸"}</button>
-                  </td>
-                  <td>{f.range}</td>
+                <tr class:zero={f.p === 0}>
+                  <td><a href="{base}/hell-rewards" aria-label="Floor {f.range} chests" onclick={() => hellPick.show(k.b.slug, k.b.effectiveRarity, f.range)}>{f.range}</a></td>
                   <!-- The bar under P(floor) makes the weighting readable at a glance: how much
                        of the key's EV this floor can possibly carry. -->
                   <td class="right num pcell" style="--w: {(f.p / k.b.sump) * 100}%">{pct(f.p / k.b.sump)}</td>
@@ -202,11 +173,6 @@
                        and the column sums to the headline EV. -->
                   <td class="right num accent">{formatGold(Math.round(f.contribution / k.b.sump))}</td>
                 </tr>
-                {#if open}
-                  <tr class="expand">
-                    <td id={panelId} colspan={7}><HellFloorChests floor={f} wealth={hellSettings.wealth} /></td>
-                  </tr>
-                {/if}
               {/each}
             </tbody>
           </table>
@@ -252,8 +218,6 @@
     background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
     border-radius: 6px; padding: 5px 10px; font: inherit; cursor: pointer;
   }
-  .tierpick.check { cursor: pointer; }
-  .tierpick.check input { accent-color: var(--accent); cursor: pointer; }
   .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; }
   .head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .title { font-weight: 600; }
@@ -271,18 +235,8 @@
   td.accent { color: var(--accent); }
   tr.zero td { opacity: .45; }
   .tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .hint { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
-  .beltline { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 28px; }
-  .beltline .check { margin-top: 8px; }
-  tbody tr.floorrow { cursor: pointer; }
-  tbody tr.floorrow:hover td, tbody tr.open td { background: var(--panel-2); }
-  th.chev, td.chev { width: 18px; padding-right: 0; color: var(--muted); }
-  .chevbtn {
-    background: none; border: 0; padding: 0; color: inherit; font: inherit;
-    line-height: 1; cursor: pointer;
-  }
-  .chevbtn:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hint { color: var(--muted); font-size: 12px; margin: 8px 0 12px; }
+  td a { color: var(--accent); white-space: nowrap; }
   .pcell { position: relative; }
   /* Right-anchored so the bar sits under the number it annotates: the cell is far wider than
      the text, and a left-anchored bar reads as a stray dash floating in empty space. */
@@ -290,7 +244,6 @@
     content: ""; position: absolute; right: 8px; bottom: 2px; height: 2px;
     width: var(--w); background: var(--accent); opacity: .35;
   }
-  tr.expand td { padding: 0 8px 10px 26px; background: var(--panel-2); }
   .muted { color: var(--muted); }
   .src { font-size: 11px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); color: var(--muted); }
   .src-live { color: var(--good); border-color: var(--good); }
@@ -299,5 +252,5 @@
   .src-override { color: var(--accent); border-color: var(--accent); }
   /* Include pheons: priced off the exchange rate (accent, like a flat value) or switched off. */
   .src-exchange { color: var(--accent); border-color: var(--accent); }
-  .src-excluded { color: var(--muted); border-color: var(--border); }
+  .src-token { color: var(--accent); border-color: var(--accent); }
 </style>

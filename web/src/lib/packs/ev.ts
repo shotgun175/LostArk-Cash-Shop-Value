@@ -18,10 +18,11 @@ import {
   COLUMN_VALUATION,
   SKIP_COLUMNS,
   EV_CONSTANTS,
-  WEALTH_BASE_MULT,
 } from "./data/hellRewards";
 import { CUBE_REWARDS, CUBE_MAP } from "./data/cube";
 import { RELIC_ENGRAVING_SLUGS, BC_COSTS } from "./data/constants";
+import { TOKEN_COLUMNS } from "./data/tokenConversion";
+import { tokenFate, tokenNote } from "./tokenValues";
 import type { HellTier, ColumnVal } from "./data/types";
 
 const { h, topK, astrogem } = EV_CONSTANTS;
@@ -66,6 +67,11 @@ export function G(arr: number[], k: number): number {
 export interface ColumnOpts {
   /** Value pheon-denominated columns (Ability stones) instead of counting them as 0. */
   includePheons?: boolean;
+  /**
+   * The prices are Token values (tokenValues.ts): columns in TOKEN_COLUMNS count as 0 instead of
+   * their flat or pheon value, no fallback price applies, and notes say what each chest becomes.
+   */
+  tokens?: boolean;
 }
 
 /**
@@ -85,12 +91,13 @@ export function columnPrice(
   opts?: ColumnOpts,
 ): number {
   const c = colVal(column, tier);
-  if (!c) return 0;
+  if (!c || (opts?.tokens && column in TOKEN_COLUMNS)) return 0;
   if (c.flat !== undefined) return c.flat;
   if (c.pheons !== undefined) return opts?.includePheons ? c.pheons * pheonGold(prices) : 0;
   if (c.untradable) return 0;
   const slug = c.slug ?? c.slug1730;
-  const fb = c.fallback ?? c.fallback1730 ?? 0;
+  // The fallbacks are gold prices of today's mats, so they never stand in for a token value.
+  const fb = opts?.tokens ? 0 : (c.fallback ?? c.fallback1730 ?? 0);
   if (!slug) return 0;
   return prices[slug] ?? fb;
 }
@@ -134,6 +141,7 @@ export function chestVal(
   tier?: HellTier,
   opts?: ColumnOpts,
 ): number {
+  if (opts?.tokens && column in TOKEN_COLUMNS) return 0;
   const mp = colVal(column, tier)?.maxPair;
   if (mp && typeof cellValue === "string" && cellValue.includes("|")) {
     const [a, b] = cellValue.split("|").map(Number);
@@ -157,33 +165,53 @@ export function chestVal(
   return Number.isFinite(x) ? x : 0;
 }
 
+/** One priced item inside a chest or base reward. */
+export interface RewardPart {
+  slug: string;
+  qty: number;
+}
+
 /**
- * Display quantity and explanatory note for one chest cell. `note` is non-null only where the
- * cell's gold is not "qty x one item": the Stones pick side, the Juice pair, the karma side of
- * a pick-one cell, and the rarity split of an astrogem cell. `qty` counts the items actually
- * taken (the karma side of a pick-one, the sum of an astrogem split).
+ * Display quantity, contents and explanatory note for one chest cell. `note` is non-null only
+ * where the cell's gold is not "qty x one item": the Stones pick side, the Juice pair, the karma
+ * side of a pick-one cell, and the rarity split of an astrogem cell. `qty` counts the items
+ * actually taken (the karma side of a pick-one, the sum of an astrogem split). `parts` lists the
+ * priced items inside, empty where the column is not a priced item.
  */
 function chestLabel(
   column: string,
   cellValue: number | string,
   prices: Record<string, number>,
   tier?: HellTier,
-): { qty: number; note: string | null } {
+): { qty: number; note: string | null; parts: RewardPart[] } {
   if (typeof cellValue === "string" && cellValue.includes("|")) {
     const parts = cellValue.split("|").map(Number);
     // Pick-one pair ("Karma/Quality"): the karma side is the first part and always wins,
     // since the quality side is valued 0 (see COLUMN_VALUATION).
-    if (colVal(column, tier)?.maxPair) return { qty: parts[0], note: "Karma side" };
+    if (colVal(column, tier)?.maxPair) return { qty: parts[0], note: "Karma side", parts: [] };
     const [a, b, c] = parts;
-    return { qty: a + b + c, note: `${a} unc | ${b} rare | ${c} epic` };
+    return { qty: a + b + c, note: `${a} unc | ${b} rare | ${c} epic`, parts: [] };
   }
   const qty = Number(cellValue);
-  if (column === "Juice") return { qty, note: `${qty} Lava's + ${qty * 3} Glacier's` };
-  if (column === "Stones") {
-    const side = stonesPick(qty, prices, tier).red ? "Destruction (Red)" : "Guardian (Blue)";
-    return { qty, note: `Pick ${side}` };
+  if (column === "Juice") {
+    const parts = [
+      { slug: "lavas-breath", qty },
+      { slug: "glaciers-breath", qty: qty * 3 },
+    ];
+    return { qty, note: `${qty} Lava's + ${qty * 3} Glacier's`, parts };
   }
-  return { qty, note: null };
+  const slugOf = (col: string): string | undefined => {
+    const c = colVal(col, tier);
+    return c?.slug ?? c?.slug1730;
+  };
+  if (column === "Stones") {
+    const { red } = stonesPick(qty, prices, tier);
+    const slug = slugOf(red ? "Stones" : "Base blue stones");
+    const parts = slug ? [{ slug, qty: red ? qty : qty * 3 }] : [];
+    return { qty, note: `Pick ${red ? "Destruction (Red)" : "Guardian (Blue)"}`, parts };
+  }
+  const slug = slugOf(column);
+  return { qty, note: null, parts: slug ? [{ slug, qty }] : [] };
 }
 
 /** Why a chest offer is worth 0 gold, for the floor picker: pheons switched off, or no value. */
@@ -191,25 +219,64 @@ function zeroNote(column: string, tier?: HellTier, opts?: ColumnOpts): string {
   return colVal(column, tier)?.pheons !== undefined && !opts?.includePheons ? "Pheons excluded" : "No gold value";
 }
 
+/** A chest's note in Token values: what it becomes, or why it has no value. */
+function tokenChestNote(column: string, label: { note: string | null; parts: RewardPart[] }): string | null {
+  if (column in TOKEN_COLUMNS) return TOKEN_COLUMNS[column].note;
+  const made = tokenNote(label.parts);
+  if (!made) return label.note;
+  return column === "Stones" ? `${label.note}: ${made}` : made;
+}
+
+/** One guaranteed base reward of a floor. */
+export interface BaseLine {
+  column: string;
+  slug: string | null;
+  qty: number;
+  gold: number;
+  unknown: boolean; // Token values only: left out because its rate is unknown
+}
+
+/** The four base-reward columns of one floor, each with its gold (tier-scoped when given). */
+export function baseLines(
+  floorRewards: Record<string, number | string>,
+  prices: Record<string, number>,
+  tier?: HellTier,
+  opts?: ColumnOpts,
+): BaseLine[] {
+  const out: BaseLine[] = [];
+  for (const column of BASE_COLUMNS) {
+    const qty = floorRewards[column];
+    if (typeof qty !== "number") continue;
+    const c = colVal(column, tier);
+    out.push({
+      column,
+      slug: c?.slug ?? c?.slug1730 ?? null,
+      qty,
+      gold: qty * columnPrice(column, prices, tier, opts),
+      unknown: !!opts?.tokens && TOKEN_COLUMNS[column]?.known === false,
+    });
+  }
+  return out;
+}
+
 /** Gold value of the four base-reward columns for one floor (tier-scoped when given). */
 export function baseGold(
   floorRewards: Record<string, number | string>,
   prices: Record<string, number>,
   tier?: HellTier,
+  opts?: ColumnOpts,
 ): number {
-  let sum = 0;
-  for (const col of BASE_COLUMNS) {
-    const v = floorRewards[col];
-    if (typeof v === "number") sum += v * columnPrice(col, prices, tier);
-  }
-  return sum;
+  return baseLines(floorRewards, prices, tier, opts).reduce((sum, l) => sum + l.gold, 0);
 }
 
 export interface ChestCandidate {
   column: string; // reward column (the chest's name in the tables)
   qty: number; // items taken from the cell
   gold: number; // the cell's gold value, exactly as fed to G()
+  unit: number | null; // gold per counted item; null for a mixed cell (a random astrogem split)
   note: string | null; // how the gold was reached when it is not "qty x one item", or why it is 0
+  parts: RewardPart[]; // the priced items inside, empty where the column is not a priced item
+  unknown: boolean; // Token values only: Korea's rate is unknown, so gold is 0 but not "worthless"
 }
 
 export interface FloorBreakdown {
@@ -217,7 +284,7 @@ export interface FloorBreakdown {
   p: number; // P(floor | rarity)
   bestPick: number; // best-of-k chest pick value
   base: number; // base-reward gold
-  baseWealth: number; // base gold at Wealth +1 (base x WEALTH_BASE_MULT); 0 on Netherworld tiers
+  baseLines: BaseLine[]; // what the base gold is made of; empty on Netherworld tiers
   floorTotal: number; // bestPick + base (per-floor value before weighting)
   contribution: number; // floorTotal * p, before renormalization
   candidates: ChestCandidate[]; // every chest present on the floor, 0-gold included, DESC by gold
@@ -229,7 +296,8 @@ export interface ColumnPrice {
   perUnit: number;
   // "override" is never produced here: the Hell Key tab tags user-overridden slugs itself.
   // "exchange" / "excluded": a pheon-valued column with Include pheons on / off.
-  source: "live" | "fallback" | "flat" | "untradable" | "override" | "exchange" | "excluded" | "—";
+  // "token" / "unknown" / "removed": Token values only (converted, no known rate, worth nothing).
+  source: "live" | "fallback" | "flat" | "untradable" | "override" | "exchange" | "excluded" | "token" | "unknown" | "removed" | "—";
 }
 
 export interface HellKeyBreakdownOpts extends ColumnOpts {
@@ -253,7 +321,8 @@ export interface HellKeyBreakdown {
  * Each floor's best-of-3 (blended with best-of-4 at weight h) chest pick plus base rewards,
  * weighted by P(floor | rarity); the EV is the renormalized sum. `opts.rarity` re-weights the
  * floors for the rarity what-if; without it every number matches the key's own rarity.
- * `opts.includePheons` values Ability stones at 9 pheons each (else 0).
+ * `opts.includePheons` values Ability stones at 9 pheons each (else 0). `opts.tokens` reads the
+ * prices as Token values (see ColumnOpts).
  */
 export function hellKeyBreakdown(
   slug: string,
@@ -295,20 +364,31 @@ export function hellKeyBreakdown(
       if (cell === undefined || cell === null || cell === "") continue;
       const v = chestVal(column, cell, prices, tier, opts);
       const label = chestLabel(column, cell, prices, tier);
-      const note = v === 0 && label.note === null ? zeroNote(column, tier, opts) : label.note;
-      candidates.push({ column, qty: label.qty, note, gold: v });
+      const own = opts?.tokens ? tokenChestNote(column, label) : label.note;
+      const note = v === 0 && own === null ? zeroNote(column, tier, opts) : own;
+      const mixed = typeof cell === "string" && cell.includes("|") && !colVal(column, tier)?.maxPair;
+      candidates.push({
+        column,
+        qty: label.qty,
+        gold: v,
+        unit: mixed || label.qty === 0 ? null : v / label.qty,
+        note,
+        parts: label.parts,
+        unknown: !!opts?.tokens && TOKEN_COLUMNS[column]?.known === false,
+      });
     }
     candidates.sort((x, y) => y.gold - x.gold);
     const golds = candidates.map((c) => c.gold);
     const bestPick = (1 - h) * G(golds, topK) + h * G(golds, topK + 1);
-    const base = baseGold(rewards, prices, tier);
+    const lines = baseLines(rewards, prices, tier, opts);
+    const base = lines.reduce((sum, l) => sum + l.gold, 0);
     const floorTotal = bestPick + base;
     floors.push({
       range: floorRange,
       p,
       bestPick,
       base,
-      baseWealth: base * WEALTH_BASE_MULT,
+      baseLines: lines,
       floorTotal,
       contribution: floorTotal * p,
       candidates,
@@ -331,13 +411,17 @@ export function hellKeyColumnPrices(
   const out: ColumnPrice[] = [];
   for (const column of tier.columns) {
     if (SKIP_COLUMNS.has(column)) continue;
+    if (opts?.tokens && column in TOKEN_COLUMNS) {
+      out.push({ column, slug: null, perUnit: 0, source: TOKEN_COLUMNS[column].known ? "removed" : "unknown" });
+      continue;
+    }
     if (column === "Juice") {
       const live = prices["lavas-breath"] !== undefined && prices["glaciers-breath"] !== undefined;
       out.push({
         column,
         slug: "lavas-breath + 3x glaciers-breath",
         perUnit: juiceUnitPrice(prices),
-        source: live ? "live" : "fallback",
+        source: opts?.tokens ? "token" : live ? "live" : "fallback",
       });
       continue;
     }
@@ -362,8 +446,9 @@ export function hellKeyColumnPrices(
     } else {
       const s = c.slug ?? c.slug1730 ?? null;
       const fb = c.fallback ?? c.fallback1730;
-      const source: ColumnPrice["source"] = s && prices[s] !== undefined ? "live" : fb !== undefined ? "fallback" : "—";
-      out.push({ column, slug: s, perUnit: columnPrice(column, prices, tier), source });
+      const converts = !!opts?.tokens && s !== null && tokenFate(s) === "converted";
+      const source: ColumnPrice["source"] = converts ? "token" : s && prices[s] !== undefined ? "live" : fb !== undefined ? "fallback" : "—";
+      out.push({ column, slug: s, perUnit: columnPrice(column, prices, tier, opts), source });
     }
   }
   return out;
