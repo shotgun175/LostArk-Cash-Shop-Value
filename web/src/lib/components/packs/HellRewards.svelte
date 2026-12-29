@@ -226,4 +226,10 @@
     .chest { gap: 8px; }
     .wealth { min-height: 44px; min-width: 60px; padding: 4px 6px; }
   }
+  @media (max-width: 350px) {
+    .card { padding: 10px 6px 2px; }
+    th, td { padding: 9px 3px; }
+    .chest { gap: 6px; }
+    .total { font-size: 13px; }
+  }
 </style>

@@ -109,6 +109,6 @@
   nav a:hover{color:var(--txt); background:var(--panel)}
   nav a.active{color:var(--bg); background:linear-gradient(180deg,var(--gold),var(--gold-2)); font-weight:600}
   /* Narrower than this, the two switches would run into the title. */
-  @media (max-width:860px){ .region-tr{position:static; flex-flow:row wrap; justify-content:center; margin-bottom:14px} }
+  @media (max-width:960px){ .region-tr{position:static; flex-flow:row wrap; justify-content:center; margin-bottom:14px} }
   .hub-footer{ display:flex; justify-content:center; margin-top:40px; padding-top:24px; border-top:1px solid var(--line); }
 </style>
