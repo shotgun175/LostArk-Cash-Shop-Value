@@ -536,7 +536,13 @@ describe("hellKeyBreakdown candidates / base / rarity opts", () => {
       "destiny-crystallized-guardian-stone": 50,
     };
     const f = hellKeyBreakdown("hell-key-of-destiny-vi", blueRich)!.floors.find((x) => x.range === "50 - 59")!;
-    expect(f.candidates.find((c) => c.column === "Stones")!.note).toBe("Pick Guardian (Blue)");
+    const blue = f.candidates.find((c) => c.column === "Stones")!;
+    expect(blue.note).toBe("Pick Guardian (Blue)");
+    // Counted and priced as the blue stones you get, three for each red one.
+    const red = hellKeyBreakdown("hell-key-of-destiny-vi", { ...blueRich, "destiny-crystallized-destruction-stone": 500 })!;
+    expect(blue.qty).toBe(3 * red.floors.find((x) => x.range === "50 - 59")!.candidates.find((c) => c.column === "Stones")!.qty);
+    expect(blue.unit).toBeCloseTo(50, 9);
+    expect(blue.gold).toBeCloseTo(blue.qty * 50, 6);
   });
   it("itemizes the base rewards, summing to the floor's base", () => {
     const plain = hellKeyBreakdown("hell-key-of-destiny-vi", map)!;

@@ -94,6 +94,12 @@ describe("HellRewards", () => {
     expect(page()).not.toContain("they are not ranked by gold");
   });
 
+  it("says which chests are ranked by a fixed estimate, on Gold values only", () => {
+    expect(page()).toContain("Karma counts as 600 gold each and bracelets as 10");
+    tokenView.set("token");
+    expect(page()).not.toContain("fixed estimates");
+  });
+
   it("dims a chest worth no gold and says why", () => {
     const stones = row(page(), "Ability stones");
     expect(stones).toMatch(/<tr class="[^"]*\bzero\b/);

@@ -12,6 +12,7 @@
   import { hellSettings } from "$lib/packs/hellSettings.svelte";
   import { layeredPrices } from "$lib/packs/prices.svelte";
   import { tokenView } from "$lib/packs/tokenView.svelte";
+  import { COLUMN_VALUATION } from "$lib/packs/data/hellRewards";
   import { TOKEN_COLUMNS } from "$lib/packs/data/tokenConversion";
   import ItemIcon from "../ItemIcon.svelte";
 
@@ -57,6 +58,7 @@
     const gem = r.column === "Lv. 8 Gems" ? (prices["lv-8-gem"] ?? 0) : 0;
     return gem > 0 ? `can't be sold; ${gold(r.qty * gem)} at the Lv. 8 gem price` : "can't be sold";
   };
+  const hasFlat = $derived(!tokenView.on && rows.some((r) => ["Karma", "Karma/Quality", "Bracelets"].includes(r.column)));
   const hasUnranked = $derived(rows.some((r) => r.unranked));
 
   /** Re-ranking moves the row, which drops focus from its button: hand it back. */
@@ -128,7 +130,7 @@
             <th>Chest</th>
             <th class="right wide">Count</th>
             <th class="right wide">Each</th>
-            <th class="right wide">Chest</th>
+            <th class="right wide">Chest value</th>
             {#if hasBase}<th class="right wide">+ Guaranteed</th><th class="mid">Wealth +1</th>{/if}
             <th class="right">Total</th>
           </tr>
@@ -172,6 +174,7 @@
       You are offered 3 of these chests, sometimes 4. "Close" means within 5% of the best one, so a price move could swap them.
       The percentage beside a floor is how often a key of that rarity ends there.
       {#if !tokenView.on}Free taps follow the tap price on <a href="{base}/hell-key">Hell Key math</a>.{/if}
+      {#if hasFlat}Karma counts as {COLUMN_VALUATION.Karma.flat} gold each and bracelets as {COLUMN_VALUATION.Bracelets.flat}: fixed estimates, not market prices.{/if}
     </p>
     {#if hasUnranked}<p class="fine foot">Gems, engravings and cards here can't be sold, so they are not ranked by gold. If you need them, they can be worth more to you than the top chest.</p>{/if}
   {/if}

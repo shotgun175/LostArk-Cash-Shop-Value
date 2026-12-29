@@ -208,8 +208,9 @@ function chestLabel(
   if (column === "Stones") {
     const { red } = stonesPick(qty, prices, tier);
     const slug = slugOf(red ? "Stones" : "Base blue stones");
-    const parts = slug ? [{ slug, qty: red ? qty : qty * 3 }] : [];
-    return { qty, note: `Pick ${red ? "Destruction (Red)" : "Guardian (Blue)"}`, parts };
+    const picked = red ? qty : qty * 3; // the blue side gives three times as many stones
+    const parts = slug ? [{ slug, qty: picked }] : [];
+    return { qty: picked, note: `Pick ${red ? "Destruction (Red)" : "Guardian (Blue)"}`, parts };
   }
   const slug = slugOf(column);
   return { qty, note: null, parts: slug ? [{ slug, qty }] : [] };

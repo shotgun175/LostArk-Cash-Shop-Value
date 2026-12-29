@@ -21,14 +21,16 @@ function pack(slug: string, chests: string[], extra: Partial<Pack> = {}): Pack {
 describe("valuesForPath, from the live datasets", () => {
   it("shows Hell rewards the values of Hell Key math plus the gem price its gem chests are shown at", () => {
     expect(keys("/hell-key", { now: INSIDE })).toEqual(["exchange", "pheons"]);
-    expect(keys("/hell-rewards", { now: INSIDE })).toEqual(["exchange", "gem", "pheons"]);
+    expect(keys("/hell-rewards", { now: INSIDE, hellKey: "netherworld-flame-key-vi" })).toEqual(["exchange", "gem", "pheons"]);
+    expect(keys("/hell-rewards", { now: INSIDE, hellKey: "hell-key-of-destiny-vi" })).toEqual(["exchange", "pheons"]);
   });
 
   it("drops the settings that change nothing in Token values", () => {
     expect(keys("/", { now: INSIDE, tokens: true })).toEqual(["exchange", "g2g", "gem"]);
     expect(keys("/maris", { now: INSIDE, tokens: true })).toEqual(["exchange"]);
     expect(keys("/hell-key", { now: INSIDE, tokens: true })).toEqual([]);
-    expect(keys("/hell-rewards", { now: INSIDE, tokens: true })).toEqual(["gem"]);
+    expect(keys("/hell-rewards", { now: INSIDE, tokens: true, hellKey: "netherworld-flame-key-vi" })).toEqual(["gem"]);
+    expect(keys("/hell-rewards", { now: INSIDE, tokens: true, hellKey: "hell-key-of-destiny-vi" })).toEqual([]);
   });
 
   it("Packs: the exchange, G2G, the gem (active gem packs) and pheons (a key pack)", () => {

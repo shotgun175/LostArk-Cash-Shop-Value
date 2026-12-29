@@ -17,7 +17,7 @@
   <section class="tn" aria-label="About Token values">
     <ItemIcon slug="exchange-token" size={34} />
     <div class="body">
-      <p class="main"><b>1 bound token ≈ <span class="num">{one(units.unit["exchange-token"])}</span> gold saved.</b> <span class="long">Values show what each item could be worth after Part 2.</span><span class="short">A rough estimate for after Part 2.</span></p>
+      <p class="main"><b>1 bound token ≈ <span class="num">{one(units.unit["exchange-token"])}</span> gold saved.</b> <span class="long">Estimated values after Part 2, the update planned here for January 2027. It turns many honing materials into tokens you spend at an in-game shop.</span><span class="short">A rough estimate for after the January 2027 update (Part 2).</span></p>
       <p class="sub" class:old>A rough estimate: Korea's rates, and Korean prices from {day}{old ? " (getting old)" : ""} that still move a lot day to day. NA and EU rates are not announced yet.</p>
       <details>
         <summary><span class="long">What tokens buy, and how this works</span><span class="short">How this works</span></summary>
@@ -34,13 +34,13 @@
           </tbody>
         </table>
         <ul>
-          <li>Part 2 is the update planned here for January 2027. It turns most honing materials into new ones, or into exchange tokens.</li>
+          <li>Part 2 is the update planned here for January 2027. It turns most honing materials into new ones, or into tokens you spend at an in-game shop.</li>
           <li>Bound tokens can't be sold, so a token counts as the gold it saves you on the best of these three trades.</li>
           <li>Korea's prices are scaled by what Superior Abidos costs here against what it became there, Lumenter Fusion Material. If prices here move differently, real values will too. Breaths are the least certain.</li>
           <li>Hell keys count as opened before Part 2 with the rewards kept, because Korea deleted unused Season 4 keys. Their Karma, bracelets and loose shards count as 0, because their value is unknown.</li>
-          <li>Cube tickets count as taken out of their chest before Part 2. Korea gave fewer tokens for some unopened chests.</li>
+          <li>Cube tickets count as taken out of their chest before Part 2.</li>
           <li>Gems, astrogems, engravings and gold keep today's price. That may be too high for bound gems, which can't be fused in Korea.</li>
-          <li>Blue Crystals and Astrogem reset tickets count at today's exchange rate. The exchange closes January 13, and its rate after that is not known.</li>
+          <li>Blue Crystals and Astrogem reset tickets count at today's rate on the F4 currency exchange. That exchange closes January 13, and the rate after that is not known.</li>
           <li>Some items gave more tokens when they were not bound to a character. We always use the lower, character-bound rate.</li>
           <li>Items with no known rate show as unknown and are not counted.</li>
           <li>Korean prices are daily averages from Smilegate's Open API, published by TheJungleWalrus, who also compiled the conversion rates.</li>

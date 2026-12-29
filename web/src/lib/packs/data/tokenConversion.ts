@@ -152,8 +152,8 @@ export const KEPT: ReadonlySet<string> = new Set([
  * (shown as Unknown, counted as 0 in a key's average); "silver" and "removed" are really worth 0.
  */
 export const TOKEN_COLUMNS: Readonly<Record<string, { fate: "unknown" | "silver" | "removed"; note: string }>> = {
-  Karma: { fate: "unknown", note: "becomes type 2 tokens, which buy nothing you can sell" },
-  "Karma/Quality": { fate: "unknown", note: "becomes type 2 tokens, which buy nothing you can sell" },
+  Karma: { fate: "unknown", note: "becomes a different kind of token, which buys nothing you can sell" },
+  "Karma/Quality": { fate: "unknown", note: "becomes a different kind of token, which buys nothing you can sell" },
   Bracelets: { fate: "unknown", note: "no clear value in Korea" },
   Shards: { fate: "unknown", note: "no known rate for loose shards" },
   "Base shards": { fate: "unknown", note: "no known rate for loose shards" },

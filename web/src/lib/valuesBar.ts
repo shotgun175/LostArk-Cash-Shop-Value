@@ -59,6 +59,7 @@ export interface Datasets {
   tokens?: boolean; // Token values are on, which no pheon, potion or cube gem value reaches
   packs?: readonly Pack[];
   room?: BonusRoom | null;
+  hellKey?: string; // the key picked on Hell rewards
 }
 
 const NONE: BarUse = { keys: [], stones: false, kit: false };
@@ -163,9 +164,11 @@ export function pageUse(path: string, data: Datasets): PageUse | null {
       return { slugs: chestSlugs(JUMP_UP_LEVELS.flatMap((l) => l.rewards.map((r) => r.chest))), vsExchange: true, vsG2G: false };
     case "/hell-key":
       return { slugs: new Set(Object.keys(HELL_KEY_MAP)), vsExchange: false, vsG2G: false };
-    case "/hell-rewards":
+    case "/hell-rewards": {
       // Netherworld floors list a chest of Lv. 8 gems with its worth at the gem price.
-      return { slugs: new Set([...Object.keys(HELL_KEY_MAP), GEM_LV8_SLUG]), vsExchange: false, vsG2G: false };
+      const gems = HELL_TIERS[HELL_KEY_MAP[data.hellKey ?? ""]?.tierLabel]?.columns.includes("Lv. 8 Gems");
+      return { slugs: new Set([...Object.keys(HELL_KEY_MAP), ...(gems ? [GEM_LV8_SLUG] : [])]), vsExchange: false, vsG2G: false };
+    }
     default:
       return null;
   }

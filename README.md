@@ -143,5 +143,7 @@ Run both suites when a change touches the wire format (`src/normalize.ts` types,
 - Pack contents and valuation rules were transcribed from TheJungleWalrus's cash-shop-value app;
   the hell-key reward tables come from sekwahar's Lost Ark datamining project; the special-honing
   cost model is ported from Maxroll's Special Hones calculator (by way of TheJungleWalrus's
-  hell-rewards-picker); market prices come from a community market-data feed; the real-money
+  hell-rewards-picker); the Part 2 conversion rates behind Token values were compiled by
+  TheJungleWalrus from Korea's patch notes, and the Korean prices are daily averages from Smilegate's
+  Open API, published on TheJungleWalrus's site; market prices come from a community market-data feed; the real-money
   reference rate is read from a public marketplace listing.

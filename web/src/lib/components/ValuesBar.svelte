@@ -2,6 +2,7 @@
   import { base } from "$app/paths";
   import type { Attachment } from "svelte/attachments";
   import { app } from "$lib/app.svelte";
+  import { hellPick } from "$lib/packs/hellPick.svelte";
   import { valuesForPath, type ValueKey } from "$lib/valuesBar";
   import { valuesBar } from "$lib/valuesBarState.svelte";
   import { f4 } from "$lib/packs/f4.svelte";
@@ -29,7 +30,7 @@
   // the base path ("/", "/maris", "/pack/<slug>").
   let { path }: { path: string } = $props();
 
-  const use = $derived(valuesForPath(path, { now: app.now, tokens: tokenView.on }));
+  const use = $derived(valuesForPath(path, { now: app.now, tokens: tokenView.on, hellKey: hellPick.option.slug }));
   const has = (k: ValueKey): boolean => use.keys.includes(k);
   // The open popover (one at a time, valuesBarState.svelte.ts), only for a value this page shows.
   const openKey = $derived.by(() => {
