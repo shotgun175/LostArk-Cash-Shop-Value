@@ -37,21 +37,26 @@ export function keyboardFit(page: PageArea, visible: VisibleArea): KeyboardFit |
 const GAP = 24;
 
 /**
- * Scrolls the page whenever a keyboard opening would cover `box`, just enough to clear it. For a box
- * the page focuses from code: an iPhone scrolls only to a box that was tapped itself. Returns the
- * cleanup.
+ * Scrolls the page when a keyboard opening covers `box`, just enough to clear it, until the user
+ * drags the page themselves. For a box the page focuses from code: an iPhone scrolls only to a box
+ * that was tapped itself. Returns the cleanup.
  */
 export function keepAboveKeyboard(box: HTMLElement): () => void {
   const visible = window.visualViewport;
   if (!visible) return () => {};
-  let scale = visible.scale;
+  let { scale, height } = visible;
   const reveal = (): void => {
-    // A pinch zoom resizes the visible area too, and is the reader choosing what to look at.
-    const pinched = visible.scale !== scale;
-    scale = visible.scale;
+    // Not a pinch zoom, which is the user choosing what to look at, and not a keyboard closing.
+    const opening = visible.scale === scale && visible.height <= height;
+    ({ scale, height } = visible);
     const covered = box.getBoundingClientRect().bottom - (visible.offsetTop + visible.height);
-    if (!pinched && covered > 0) window.scrollBy(0, covered + GAP);
+    if (opening && covered > 0) window.scrollBy(0, covered + GAP);
+  };
+  const stop = (): void => {
+    visible.removeEventListener("resize", reveal);
+    window.removeEventListener("touchmove", stop);
   };
   visible.addEventListener("resize", reveal);
-  return () => visible.removeEventListener("resize", reveal);
+  window.addEventListener("touchmove", stop, { passive: true });
+  return stop;
 }

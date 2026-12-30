@@ -95,7 +95,7 @@ describe("PriceEdit and a phone's keyboard", () => {
     // no editor: the scrolling is in keyboardFit.test.ts and this checks the wiring.
     const src = readFileSync(new URL("../src/lib/components/packs/PriceEdit.svelte", import.meta.url), "utf-8");
     expect(src).toMatch(/function focusSelect\(el: HTMLInputElement\)[\s\S]*?return \{ destroy: keepAboveKeyboard\(el\) \};/);
-    expect(src).toContain("use:focusSelect");
+    expect(src).toMatch(/<input\s+class="edit num"[^>]*?use:focusSelect/); // the class the room below keys on
     expect(src).toMatch(/@media \(pointer: coarse\) \{[\s\S]*?:global\(body:has\(input\.edit:focus\)\) \{[^}]*padding-bottom: 60vh; transition: none/);
     // The room outlasts the box: a tap on another price closes the box first, and a page that
     // jumped back there and then slid that price out from under the finger.

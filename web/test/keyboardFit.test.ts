@@ -58,16 +58,22 @@ describe("keyboardFit", () => {
 // A box in the page itself (the click-to-edit table prices), which the page scrolls clear instead.
 describe("keepAboveKeyboard", () => {
   /** A box ending at `bottom` on the reported phone; `keyboard(height)` opens or closes the keyboard. */
-  function open(bottom: number) {
-    const visible = Object.assign(new EventTarget(), { width: WIDTH, height: HEIGHT, offsetTop: 0, scale: 1 });
+  function open(bottom: number, scale = 1) {
+    const visible = Object.assign(new EventTarget(), { width: WIDTH / scale, height: HEIGHT / scale, offsetTop: 0, scale });
     const scrollBy = vi.fn((_x: number, y: number) => void (bottom -= y));
-    vi.stubGlobal("window", { visualViewport: visible, scrollBy });
+    const page = Object.assign(new EventTarget(), { visualViewport: visible, scrollBy });
+    vi.stubGlobal("window", page);
     const box = { getBoundingClientRect: () => ({ bottom }) } as unknown as HTMLElement;
     const resize = (to: Partial<typeof visible>) => {
       Object.assign(visible, to);
       visible.dispatchEvent(new Event("resize"));
     };
-    return { scrollBy, resize, stop: keepAboveKeyboard(box), bottom: () => bottom };
+    /** The user drags the page, so that the box moves down by `by`. */
+    const drag = (by: number) => {
+      bottom += by;
+      page.dispatchEvent(new Event("touchmove"));
+    };
+    return { scrollBy, resize, drag, stop: keepAboveKeyboard(box), bottom: () => bottom };
   }
   afterEach(() => vi.unstubAllGlobals());
 
@@ -101,12 +107,37 @@ describe("keepAboveKeyboard", () => {
     expect(t.scrollBy).not.toHaveBeenCalled();
   });
 
+  it("still clears a keyboard that opens on a zoomed page", () => {
+    const pinchedLater = open(600);
+    pinchedLater.resize({ height: HEIGHT / 1.1, scale: 1.1 });
+    pinchedLater.resize({ height: VISIBLE / 1.1 });
+    expect(pinchedLater.bottom()).toBeCloseTo(VISIBLE / 1.1 - 24);
+    const zoomedBefore = open(400, 1.5);
+    zoomedBefore.resize({ height: VISIBLE / 1.5 });
+    expect(zoomedBefore.bottom()).toBeCloseTo(VISIBLE / 1.5 - 24);
+  });
+
+  it("never pulls the page back once the user has scrolled away", () => {
+    const t = open(600);
+    t.resize({ height: VISIBLE });
+    t.drag(400);
+    t.resize({ height: VISIBLE - 56 }); // Android's address bar coming back, say
+    t.resize({ height: HEIGHT });
+    expect(t.scrollBy).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not scroll when the keyboard closes", () => {
+    const t = open(HEIGHT + 50);
+    t.resize({ height: HEIGHT + 20 });
+    expect(t.scrollBy).not.toHaveBeenCalled();
+  });
+
   it("stops once the box is closed, and copes with no visualViewport", () => {
     const t = open(600);
     t.stop();
     t.resize({ height: VISIBLE });
     expect(t.scrollBy).not.toHaveBeenCalled();
-    vi.stubGlobal("window", {});
+    vi.stubGlobal("window", new EventTarget());
     expect(() => keepAboveKeyboard({} as HTMLElement)()).not.toThrow();
   });
 });
