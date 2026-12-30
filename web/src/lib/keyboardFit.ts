@@ -1,6 +1,8 @@
-// Keeps a sheet that is fixed to the bottom of the screen above a phone's on-screen keyboard.
-// Phone browsers draw the keyboard over the page: the page keeps its size, so `bottom: 0` ends up
-// behind the keyboard. Only window.visualViewport tells how much of the page is still visible.
+// Keeps the box being typed in above a phone's on-screen keyboard. Phone browsers draw the keyboard
+// over the page: the page keeps its size, so `bottom: 0` ends up behind the keyboard, and so does a
+// box low on the page. Only window.visualViewport tells how much of the page is still visible.
+// keyboardFit places a sheet fixed to the bottom of the screen; keepAboveKeyboard scrolls the page
+// for a box in it.
 
 /** The area fixed elements fill: a full-screen backdrop's getBoundingClientRect. */
 export type PageArea = Pick<DOMRectReadOnly, "bottom" | "width">;
@@ -29,4 +31,27 @@ export function keyboardFit(page: PageArea, visible: VisibleArea): KeyboardFit |
   const pinch = page.width / visible.width;
   if (page.bottom - visible.height * pinch < MIN_COVERED) return null;
   return { lift: Math.max(0, page.bottom - visible.offsetTop - visible.height), room: visible.height };
+}
+
+// The space left between a box and the keyboard.
+const GAP = 24;
+
+/**
+ * Scrolls the page whenever a keyboard opening would cover `box`, just enough to clear it. For a box
+ * the page focuses from code: an iPhone scrolls only to a box that was tapped itself. Returns the
+ * cleanup.
+ */
+export function keepAboveKeyboard(box: HTMLElement): () => void {
+  const visible = window.visualViewport;
+  if (!visible) return () => {};
+  let scale = visible.scale;
+  const reveal = (): void => {
+    // A pinch zoom resizes the visible area too, and is the reader choosing what to look at.
+    const pinched = visible.scale !== scale;
+    scale = visible.scale;
+    const covered = box.getBoundingClientRect().bottom - (visible.offsetTop + visible.height);
+    if (!pinched && covered > 0) window.scrollBy(0, covered + GAP);
+  };
+  visible.addEventListener("resize", reveal);
+  return () => visible.removeEventListener("resize", reveal);
 }

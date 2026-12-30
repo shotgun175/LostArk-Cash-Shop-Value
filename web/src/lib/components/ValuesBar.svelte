@@ -271,7 +271,7 @@
           <div class="field">
             <label class="fh" for="vb-f4"><ItemIcon slug="f4-shop" size={28} /> <span id="vb-f4-title">Currency exchange (F4)</span></label>
             <div class="row">
-              <input id="vb-f4" type="number" min="0" aria-describedby="vb-f4-hint" placeholder={String(f4.seed)}
+              <input id="vb-f4" type="number" inputmode="decimal" min="0" aria-describedby="vb-f4-hint" placeholder={String(f4.seed)}
                 value={shown("f4", f4Box)}
                 onfocus={(e) => { startTyping("f4", f4Box); focusSelect(e); }}
                 onblur={(e) => stopTyping(e.currentTarget, f4Box)}
@@ -287,7 +287,7 @@
           <div class="field">
             <label class="fh" for="vb-g2g">{@render g2gIcon("big")} <span id="vb-g2g-title">Real-money gold price</span></label>
             <div class="row">
-              <span class="mut">{sym}</span><input id="vb-g2g" type="number" min="0" step="0.0001" aria-describedby="vb-g2g-hint"
+              <span class="mut">{sym}</span><input id="vb-g2g" type="number" inputmode="decimal" min="0" step="0.0001" aria-describedby="vb-g2g-hint"
                 placeholder={g2g.live != null ? String(g2g.live) : ""}
                 value={shown("g2g", g2gBox)}
                 onfocus={(e) => { startTyping("g2g", g2gBox); focusSelect(e); }}
@@ -304,7 +304,7 @@
           <div class="field">
             <label class="fh" for="vb-gem"><ItemIcon slug="lv-8-gem" size={28} /> <span id="vb-gem-title">Lv. 8 gem price</span></label>
             <div class="row">
-              <input id="vb-gem" type="number" min="0" step="any" aria-describedby="vb-gem-levels vb-gem-note" placeholder={String(GEM_LV8_DEFAULT[region])}
+              <input id="vb-gem" type="number" inputmode="decimal" min="0" step="any" aria-describedby="vb-gem-levels vb-gem-note" placeholder={String(GEM_LV8_DEFAULT[region])}
                 value={shown("gem", regionOv[GEM_LV8_SLUG] ?? "")}
                 onfocus={(e) => { startTyping("gem", regionOv[GEM_LV8_SLUG] ?? ""); focusSelect(e); }}
                 onblur={(e) => stopTyping(e.currentTarget, regionOv[GEM_LV8_SLUG] ?? "")}
@@ -325,7 +325,7 @@
           <div class="field">
             <label class="fh" for="vb-potion"><ItemIcon slug={LIFE_ENERGY_POTION} size={28} /> <span id="vb-potion-title">Life Energy Potion value</span></label>
             <div class="row">
-              <input id="vb-potion" type="number" min="0" step="any"
+              <input id="vb-potion" type="number" inputmode="decimal" min="0" step="any"
                 aria-describedby={leDefault ? "vb-potion-hint vb-potion-note" : "vb-potion-note"}
                 placeholder={leDefault ? String(Math.round(leDefault.potion)) : "Your value"}
                 value={shown("potion", potionOv ?? "")}

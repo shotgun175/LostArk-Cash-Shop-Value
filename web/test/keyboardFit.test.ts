@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { keyboardFit } from "../src/lib/keyboardFit";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { keyboardFit, keepAboveKeyboard } from "../src/lib/keyboardFit";
 
 // The phone in the 2026-12-29 report: a 402 x 714 px page area with 408 px left above the keyboard.
 const WIDTH = 402;
@@ -52,5 +52,61 @@ describe("keyboardFit", () => {
       expect(keyboardFit(page, visible)?.lift, `${zoom}`).toBeCloseTo((HEIGHT - VISIBLE) / zoom);
       expect(keyboardFit(page, { ...visible, height: HEIGHT / zoom }), `${zoom}, no keyboard`).toBeNull();
     }
+  });
+});
+
+// A box in the page itself (the click-to-edit table prices), which the page scrolls clear instead.
+describe("keepAboveKeyboard", () => {
+  /** A box ending at `bottom` on the reported phone; `keyboard(height)` opens or closes the keyboard. */
+  function open(bottom: number) {
+    const visible = Object.assign(new EventTarget(), { width: WIDTH, height: HEIGHT, offsetTop: 0, scale: 1 });
+    const scrollBy = vi.fn((_x: number, y: number) => void (bottom -= y));
+    vi.stubGlobal("window", { visualViewport: visible, scrollBy });
+    const box = { getBoundingClientRect: () => ({ bottom }) } as unknown as HTMLElement;
+    const resize = (to: Partial<typeof visible>) => {
+      Object.assign(visible, to);
+      visible.dispatchEvent(new Event("resize"));
+    };
+    return { scrollBy, resize, stop: keepAboveKeyboard(box), bottom: () => bottom };
+  }
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("scrolls a covered box to just above the keyboard", () => {
+    const t = open(600);
+    t.resize({ height: VISIBLE });
+    expect(t.scrollBy).toHaveBeenCalledTimes(1);
+    expect(t.bottom()).toBe(VISIBLE - 24);
+  });
+
+  it("counts from where the browser has panned the page to", () => {
+    const t = open(600);
+    t.resize({ height: VISIBLE, offsetTop: 100 });
+    expect(t.bottom()).toBe(VISIBLE + 100 - 24);
+  });
+
+  it("leaves a box alone that is still in view", () => {
+    const t = open(300);
+    t.resize({ height: VISIBLE });
+    t.resize({ height: HEIGHT });
+    expect(t.scrollBy).not.toHaveBeenCalled();
+  });
+
+  it("does not scroll before a keyboard opens", () => {
+    expect(open(HEIGHT + 50).scrollBy).not.toHaveBeenCalled();
+  });
+
+  it("does not fight a pinch zoom", () => {
+    const t = open(600);
+    t.resize({ height: HEIGHT / 2, width: WIDTH / 2, scale: 2 });
+    expect(t.scrollBy).not.toHaveBeenCalled();
+  });
+
+  it("stops once the box is closed, and copes with no visualViewport", () => {
+    const t = open(600);
+    t.stop();
+    t.resize({ height: VISIBLE });
+    expect(t.scrollBy).not.toHaveBeenCalled();
+    vi.stubGlobal("window", {});
+    expect(() => keepAboveKeyboard({} as HTMLElement)()).not.toThrow();
   });
 });

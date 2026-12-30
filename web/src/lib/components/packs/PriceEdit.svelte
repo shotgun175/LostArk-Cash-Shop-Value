@@ -4,6 +4,7 @@
   import { overrides } from "$lib/packs/overrides.svelte";
   import { F4_DERIVED_SLUGS, COMPUTED_PRICE_NOTES } from "$lib/packs/priceMap";
   import { draftFor, commitDraft } from "$lib/packs/priceDraft";
+  import { keepAboveKeyboard } from "$lib/keyboardFit";
   import { displayName } from "$lib/catalog";
   import { formatGold } from "$lib/format";
   import { tokenView } from "$lib/packs/tokenView.svelte";
@@ -62,9 +63,10 @@
     }
     if (refocus) void tick().then(() => btn?.focus());
   }
-  function focusSelect(el: HTMLInputElement): void {
+  function focusSelect(el: HTMLInputElement): { destroy: () => void } {
     el.focus();
     el.select();
+    return { destroy: keepAboveKeyboard(el) };
   }
 </script>
 
@@ -80,7 +82,7 @@
   <span class="num price-ro" title={readOnlyTitle || undefined}>{shown}</span>
 {:else if editing}
   <input
-    class="edit num" type="number" min="0" step="0.01" value={original} bind:this={input}
+    class="edit num" type="number" inputmode="decimal" min="0" step="0.01" value={original} bind:this={input}
     use:focusSelect
     onblur={() => finish(true, false)}
     onkeydown={(e) => {
@@ -109,6 +111,13 @@
   .price-btn.edited { color: var(--accent); }
   .edit { width: 78px; padding: 2px 6px; text-align: right; background: var(--panel-2); color: var(--text);
     border: 1px solid var(--accent); border-radius: 4px; font-size: 13px; }
+  /* On a touch screen the page gets room below its end while a price is typed, so the last price on
+     it can scroll above the on-screen keyboard too. The room goes a moment after the box closes: a tap
+     on another price closes it first, and the page must not jump under that tap. */
+  @media (pointer: coarse) {
+    :global(body) { transition: padding-bottom 0s .4s; }
+    :global(body:has(input.edit:focus)) { padding-bottom: 60vh; transition: none; }
+  }
   /* Hide the number-input spinners so the value uses the full width and never clips (as in the
      Your values bar). */
   .edit[type="number"] { -moz-appearance: textfield; appearance: textfield; }
