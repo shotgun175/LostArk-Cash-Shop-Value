@@ -644,4 +644,19 @@ describe("ValuesBar writes", () => {
     expect(src).toContain("onclick={() => overrides.clear(region, l.slug!)}>reset</button>");
     expect(src.match(/overrides\.(set|clear)\(/g)).toHaveLength(1); // only the per-level reset
   });
+
+  it("keeps the phone sheet above the on-screen keyboard", () => {
+    // Phone keyboards cover the page without resizing it, so a sheet fixed to the bottom sat behind
+    // them (user 2026-12-29). The arithmetic is in keyboardFit.test.ts; this checks the wiring.
+    const src = readFileSync(new URL("../src/lib/components/ValuesBar.svelte", import.meta.url), "utf-8");
+    for (const type of ["resize", "scroll"]) {
+      expect(src).toContain(`visualViewport?.addEventListener("${type}", clearKeyboard)`);
+      expect(src).toContain(`visualViewport?.removeEventListener("${type}", clearKeyboard)`);
+    }
+    const phone = src.slice(src.indexOf("@media (max-width: 600px)"));
+    expect(phone).toMatch(/\.pop \{[^}]*bottom: var\(--kb-lift, 0px\)/);
+    expect(phone).toMatch(/\.pop \{[^}]*max-height: min\(80vh, calc\(var\(--kb-room, 100vh\) - 8px\)\)/);
+    // iOS zooms the page in on a tapped box whose text is under 16 px.
+    expect(phone).toMatch(/\.pop input \{[^}]*font-size: 16px/);
+  });
 });

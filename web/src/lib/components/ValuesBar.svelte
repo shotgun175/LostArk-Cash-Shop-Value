@@ -5,6 +5,7 @@
   import { hellPick } from "$lib/packs/hellPick.svelte";
   import { valuesForPath, type ValueKey } from "$lib/valuesBar";
   import { valuesBar } from "$lib/valuesBarState.svelte";
+  import { keyboardFit } from "$lib/keyboardFit";
   import { f4 } from "$lib/packs/f4.svelte";
   import { g2g } from "$lib/packs/g2g.svelte";
   import { overrides } from "$lib/packs/overrides.svelte";
@@ -125,8 +126,8 @@
   const isSheet = (): boolean => typeof window !== "undefined" && window.matchMedia("(max-width: 600px)").matches;
 
   // Highlight the whole value for quick re-entry, and on narrow screens nudge the field above the
-  // on-screen keyboard once it settles (the bottom sheet holds its own fields, so not there; nor
-  // while the bar is pinned to the top of the window, where the field already shows and a scroll
+  // on-screen keyboard once it settles (the bottom sheet rides above the keyboard itself, so not
+  // there; nor while the bar is pinned to the top of the window, where the field already shows and a scroll
   // would only jump the page).
   function focusSelect(e: FocusEvent & { currentTarget: HTMLInputElement }): void {
     const el = e.currentTarget;
@@ -145,7 +146,8 @@
 
   // The open popover's behavior, attached when it renders (after a chip click, never on page
   // load): it sits just below its chip, left-aligned and clamped inside the viewport (the phone
-  // sheet is placed by CSS, which ignores that position), focuses its field, and closes on
+  // sheet is placed by CSS, which ignores that position, and is raised above the on-screen
+  // keyboard while one is up), focuses its field, and closes on
   // Escape or on a click outside both the popover and the chips (a chip click switches to that
   // chip's popover, or closes its own, through valuesBar.toggle).
   function popover(key: ValueKey): Attachment<HTMLElement> {
@@ -160,6 +162,17 @@
         // Offsets are from the bar's padding box, inside its border.
         pop.style.setProperty("--x", `${left - b.left - bar.clientLeft}px`);
         pop.style.setProperty("--y", `${c.bottom - b.top - bar.clientTop + 6}px`);
+      };
+      // The backdrop fills the area the sheet is fixed to, so its bottom edge is the sheet's own
+      // resting place (window.innerHeight is not, in every browser, while a keyboard is up).
+      const clearKeyboard = (): void => {
+        const backdrop = bar?.querySelector(".backdrop");
+        const fit =
+          backdrop && window.visualViewport && isSheet()
+            ? keyboardFit(backdrop.getBoundingClientRect().bottom, window.visualViewport)
+            : null;
+        pop.style.setProperty("--kb-lift", fit ? `${fit.lift}px` : null);
+        pop.style.setProperty("--kb-room", fit ? `${fit.room}px` : null);
       };
       const inside = (t: EventTarget | null): boolean =>
         t instanceof Element && (pop.contains(t) || t.closest("[data-vb-chip]") !== null);
@@ -183,11 +196,15 @@
         dismiss(key, true);
       };
       place();
+      clearKeyboard();
       pop.querySelector<HTMLElement>("input, .seg .sel")?.focus({ preventScroll: true });
       document.addEventListener("pointerdown", onDown, true);
       document.addEventListener("click", onClick, true);
       document.addEventListener("keydown", onKey);
       window.addEventListener("resize", place);
+      window.addEventListener("resize", clearKeyboard);
+      window.visualViewport?.addEventListener("resize", clearKeyboard);
+      window.visualViewport?.addEventListener("scroll", clearKeyboard);
       // Chips rewrap as their values change width; keep the popover under its chip.
       const ro = bar && typeof ResizeObserver !== "undefined" ? new ResizeObserver(place) : null;
       if (bar) ro?.observe(bar);
@@ -198,6 +215,9 @@
         document.removeEventListener("click", onClick, true);
         document.removeEventListener("keydown", onKey);
         window.removeEventListener("resize", place);
+        window.removeEventListener("resize", clearKeyboard);
+        window.visualViewport?.removeEventListener("resize", clearKeyboard);
+        window.visualViewport?.removeEventListener("scroll", clearKeyboard);
         ro?.disconnect();
       };
     };
@@ -437,7 +457,8 @@
   /* Phones: the bar is a toolbar fixed to the bottom of the screen, in thumb reach, with one
      equal-width cell per value (the icon over a short value) so every value shows at once, and the
      page gets room below its footer to scroll clear of it. A cell opens the same content as a
-     bottom sheet over a light backdrop that closes it when tapped. */
+     bottom sheet over a light backdrop that closes it when tapped. While the on-screen keyboard is
+     up the sheet sits on top of it (--kb-lift) and fits in what is left (--kb-room). */
   @media (max-width: 600px) {
     .vb { position: fixed; left: 0; right: 0; bottom: 0; top: auto; margin: 0; border-width: 1px 0 0; border-radius: 0;
       box-shadow: 0 -8px 20px rgba(0, 0, 0, .45); }
@@ -457,10 +478,12 @@
     :global(html:has(.vb) :is(main, footer) :is(a, button, input, select, textarea, summary, [tabindex])) { scroll-margin: 0 0 72px; }
     :global(body:has(.vb)) { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
     .backdrop { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(5, 6, 10, .45); }
-    .pop { position: fixed; z-index: 41; left: 0; right: 0; top: auto; bottom: 0; width: auto;
-      max-height: 80vh; overflow-y: auto; overscroll-behavior: contain;
+    .pop { position: fixed; z-index: 41; left: 0; right: 0; top: auto; bottom: var(--kb-lift, 0px); width: auto;
+      max-height: min(80vh, calc(var(--kb-room, 100vh) - 8px)); overflow-y: auto; overscroll-behavior: contain;
       padding: 8px 16px calc(14px + env(safe-area-inset-bottom));
       border-width: 1px 0 0; border-radius: 16px 16px 0 0; box-shadow: 0 -10px 30px rgba(0, 0, 0, .5); }
+    /* iOS zooms the page in on a tapped box whose text is under 16 px. */
+    .pop input { font-size: 16px; }
     .grab { display: block; width: 40px; height: 4px; border-radius: 2px; background: #3a4058; margin: 0 auto 12px; }
   }
   /* Under 390 px the coins drop so a value fits its cell (five cells is the budget: "348,000" and
