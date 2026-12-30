@@ -74,6 +74,7 @@
     <input
       class="val num"
       type="number"
+      inputmode="decimal"
       min="0"
       value={Number.isFinite(ov[kind]) ? ov[kind] : ""}
       oninput={(e) => setValue(e.currentTarget.valueAsNumber)}

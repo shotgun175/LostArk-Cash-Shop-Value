@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
 import { render } from "svelte/server";
 import PriceEdit from "../src/lib/components/packs/PriceEdit.svelte";
 import PackLinesTable from "../src/lib/components/packs/PackLinesTable.svelte";
@@ -85,6 +86,20 @@ describe("PriceEdit", () => {
     expect(html({ slug: "azenas-blessing-28d", value: null, emptyText: "set price" })).toMatch(/aria-label="set price, Azena/);
     // A bare dash is named "unpriced" (never "no price", which the tabs reserve for the Gold column).
     expect(html({ slug: "azenas-blessing-28d", value: null })).toMatch(/aria-label="unpriced, Azena/);
+  });
+});
+
+describe("PriceEdit and a phone's keyboard", () => {
+  it("keeps its box above the keyboard, with room to do so at the end of the page", () => {
+    // Focused from code, so an iPhone does not scroll to it (user 2026-12-29). A server render opens
+    // no editor: the scrolling is in keyboardFit.test.ts and this checks the wiring.
+    const src = readFileSync(new URL("../src/lib/components/packs/PriceEdit.svelte", import.meta.url), "utf-8");
+    expect(src).toMatch(/function focusSelect\(el: HTMLInputElement\)[\s\S]*?return \{ destroy: keepAboveKeyboard\(el\) \};/);
+    expect(src).toMatch(/<input\s+class="edit num"[^>]*?use:focusSelect/); // the class the room below keys on
+    expect(src).toMatch(/@media \(pointer: coarse\) \{[\s\S]*?:global\(body:has\(input\.edit:focus\)\) \{[^}]*padding-bottom: 60vh; transition: none/);
+    // The room outlasts the box: a tap on another price closes the box first, and a page that
+    // jumped back there and then slid that price out from under the finger.
+    expect(src).toMatch(/@media \(pointer: coarse\) \{\s*:global\(body\) \{ transition: padding-bottom 0s \.4s; \}/);
   });
 });
 
