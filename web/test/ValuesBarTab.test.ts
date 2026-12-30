@@ -657,7 +657,7 @@ describe("ValuesBar writes", () => {
     // Measured from the backdrop (never window.innerHeight), on phones only, each number to its own variable.
     expect(src).toContain('bar?.querySelector(".backdrop")');
     expect(src).toContain('<div class="backdrop" aria-hidden="true"></div>');
-    expect(src).toMatch(/backdrop && window\.visualViewport && isSheet\(\)\s*\? keyboardFit\(backdrop\.getBoundingClientRect\(\)\.bottom, window\.visualViewport\)\s*: null/);
+    expect(src).toMatch(/backdrop && window\.visualViewport && isSheet\(\)\s*\? keyboardFit\(backdrop\.getBoundingClientRect\(\), window\.visualViewport\)\s*: null/);
     expect(src).toContain('pop.style.setProperty("--kb-lift", fit ? `${fit.lift}px` : null)');
     expect(src).toContain('pop.style.setProperty("--kb-room", fit ? `${fit.room}px` : null)');
     const phone = src.slice(src.indexOf("@media (max-width: 600px)"));

@@ -169,7 +169,7 @@
         const backdrop = bar?.querySelector(".backdrop");
         const fit =
           backdrop && window.visualViewport && isSheet()
-            ? keyboardFit(backdrop.getBoundingClientRect().bottom, window.visualViewport)
+            ? keyboardFit(backdrop.getBoundingClientRect(), window.visualViewport)
             : null;
         pop.style.setProperty("--kb-lift", fit ? `${fit.lift}px` : null);
         pop.style.setProperty("--kb-room", fit ? `${fit.room}px` : null);
