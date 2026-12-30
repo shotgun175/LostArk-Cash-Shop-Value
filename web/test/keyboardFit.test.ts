@@ -26,6 +26,11 @@ describe("keyboardFit", () => {
     expect(keyboardFit(VISIBLE, { height: VISIBLE, offsetTop: 0, scale: 1 })).toBeNull();
   });
 
+  it("takes a hardware keyboard's shortcut bar for a keyboard, but not a few stray pixels", () => {
+    expect(keyboardFit(PAGE, { height: PAGE - 29, offsetTop: 0, scale: 1 })).toBeNull();
+    expect(keyboardFit(PAGE, { height: PAGE - 44, offsetTop: 0, scale: 1 })?.lift).toBe(44);
+  });
+
   it("does not take a pinch zoom for a keyboard", () => {
     expect(keyboardFit(PAGE, { height: PAGE / 2, offsetTop: 100, scale: 2 })).toBeNull();
   });

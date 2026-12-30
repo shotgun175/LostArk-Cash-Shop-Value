@@ -653,6 +653,13 @@ describe("ValuesBar writes", () => {
       expect(src).toContain(`visualViewport?.addEventListener("${type}", clearKeyboard)`);
       expect(src).toContain(`visualViewport?.removeEventListener("${type}", clearKeyboard)`);
     }
+    expect(src).toContain('window.addEventListener("resize", clearKeyboard)'); // a phone turned sideways
+    // Measured from the backdrop (never window.innerHeight), on phones only, each number to its own variable.
+    expect(src).toContain('bar?.querySelector(".backdrop")');
+    expect(src).toContain('<div class="backdrop" aria-hidden="true"></div>');
+    expect(src).toMatch(/backdrop && window\.visualViewport && isSheet\(\)\s*\? keyboardFit\(backdrop\.getBoundingClientRect\(\)\.bottom, window\.visualViewport\)\s*: null/);
+    expect(src).toContain('pop.style.setProperty("--kb-lift", fit ? `${fit.lift}px` : null)');
+    expect(src).toContain('pop.style.setProperty("--kb-room", fit ? `${fit.room}px` : null)');
     const phone = src.slice(src.indexOf("@media (max-width: 600px)"));
     expect(phone).toMatch(/\.pop \{[^}]*bottom: var\(--kb-lift, 0px\)/);
     expect(phone).toMatch(/\.pop \{[^}]*max-height: min\(80vh, calc\(var\(--kb-room, 100vh\) - 8px\)\)/);
